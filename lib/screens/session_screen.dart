@@ -40,6 +40,7 @@ class SessionScreen extends ConsumerWidget {
         cycleCount: session.totalCycles,
         tasksPerCycle: session.tasksPerCycle,
         origin: session.origin,
+        focused: Duration(minutes: session.focusedSeconds ~/ 60),
       );
     }
 
@@ -53,6 +54,13 @@ class _ActiveSession extends ConsumerWidget {
   final SessionState session;
   final WidgetRef ref;
 
+  String get _upNext {
+    final next = session.currentIndex + 1;
+    return next < session.tasks.length
+        ? 'Next: ${session.tasks[next].title}'
+        : 'Last one, then you are done';
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef wRef) {
     final task = session.currentTask;
@@ -63,6 +71,7 @@ class _ActiveSession extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,
+        centerTitle: true,
         title: Text(
           isBreak ? 'Break' : 'Focus',
           style: TextStyle(color: phaseColor, fontSize: 20, fontWeight: FontWeight.w700),
@@ -105,71 +114,50 @@ class _ActiveSession extends ConsumerWidget {
                         child: child,
                       ),
                     ),
-                    child: !isBreak && task != null
-                        ? Padding(
-                            key: ValueKey(task.id),
-                            padding: const EdgeInsets.symmetric(horizontal: 32),
-                            child: Column(
-                              children: [
-                                Text(
-                                  task.title,
-                                  textAlign: TextAlign.center,
-                                  style: const TextStyle(
-                                    fontSize: 22,
-                                    fontWeight: FontWeight.w700,
-                                    height: 1.3,
+                    // Both phases fill the same block, so the ring below holds
+                    // its place when one gives way to the other.
+                    child: ConstrainedBox(
+                      key: ValueKey((session.currentIndex, isBreak)),
+                      constraints: const BoxConstraints(minHeight: 112),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 32),
+                        child: isBreak
+                            ? _PhaseHeading(
+                                title: 'Time for a break',
+                                below: Padding(
+                                  padding: const EdgeInsets.only(top: 6),
+                                  child: Text(
+                                    _upNext,
+                                    textAlign: TextAlign.center,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 15,
+                                      color: context.mutedText,
+                                    ),
                                   ),
                                 ),
-                                const SizedBox(height: 14),
-                                Builder(builder: (context) {
-                                  void doneEarly() {
+                              )
+                            : _PhaseHeading(
+                                title: task?.title ?? '',
+                                below: _DoneEarlyButton(
+                                  color: phaseColor,
+                                  onTap: () {
                                     HapticFeedback.lightImpact();
-                                    ref.read(tasksProvider.notifier).markDone(task.id);
+                                    if (task != null) {
+                                      ref
+                                          .read(tasksProvider.notifier)
+                                          .markDone(task.id);
+                                    }
                                     ref.read(sessionProvider.notifier).skip();
-                                  }
-
-                                  return Semantics(
-                                  button: true,
-                                  label: 'Mark done early',
-                                  onTap: doneEarly,
-                                  excludeSemantics: true,
-                                  child: GestureDetector(
-                                  onTap: doneEarly,
-                                  // Padding lifts a 20px row up to the 48dp
-                                  // minimum tap target.
-                                  behavior: HitTestBehavior.opaque,
-                                  child: Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 16,
-                                      vertical: 16,
-                                    ),
-                                    child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Icon(Icons.check_rounded, size: 13, color: phaseColor.withValues(alpha: 0.4)),
-                                      const SizedBox(width: 4),
-                                      Text(
-                                        'Done early',
-                                        style: TextStyle(
-                                          fontSize: 12,
-                                          fontWeight: FontWeight.w500,
-                                          color: phaseColor.withValues(alpha: 0.4),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                  ),
-                                  ),
-                                  );
-                                }),
-                                const SizedBox(height: 18),
-                              ],
-                            ),
-                          )
-                        : const SizedBox(key: ValueKey('break'), height: 0),
+                                  },
+                                ),
+                              ),
+                      ),
+                    ),
                   ),
                   _CircularTimer(
-                    progress: session.progress,
+                    totalSeconds: session.totalSeconds,
                     secondsRemaining: session.secondsRemaining,
                     color: phaseColor,
                     isRunning: session.isRunning,
@@ -189,6 +177,62 @@ class _ActiveSession extends ConsumerWidget {
       ),
     );
   }
+}
+
+class _PhaseHeading extends StatelessWidget {
+  const _PhaseHeading({required this.title, required this.below});
+
+  final String title;
+  final Widget below;
+
+  @override
+  Widget build(BuildContext context) => Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            title,
+            textAlign: TextAlign.center,
+            maxLines: 3,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontSize: 24,
+              fontWeight: FontWeight.w700,
+              height: 1.25,
+              letterSpacing: -0.4,
+            ),
+          ),
+          below,
+        ],
+      );
+}
+
+class _DoneEarlyButton extends StatelessWidget {
+  const _DoneEarlyButton({required this.color, required this.onTap});
+
+  final Color color;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        label: 'Mark done early',
+        onTap: onTap,
+        excludeSemantics: true,
+        child: TextButton.icon(
+          onPressed: onTap,
+          style: TextButton.styleFrom(
+            foregroundColor: color,
+            minimumSize: const Size(48, 48),
+            textStyle: const TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 0,
+            ),
+          ),
+          icon: const Icon(Icons.check_rounded, size: 16),
+          label: const Text('Done early'),
+        ),
+      );
 }
 
 class _TaskProgress extends StatelessWidget {
@@ -240,7 +284,8 @@ class _TaskProgress extends StatelessWidget {
                 final active = i == currentInCycle - 1;
                 final done = i < currentInCycle - 1;
                 return Expanded(
-                  child: Container(
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 250),
                     margin: const EdgeInsets.symmetric(horizontal: 3),
                     height: 4,
                     decoration: BoxDecoration(
@@ -263,7 +308,7 @@ class _TaskProgress extends StatelessWidget {
 
 class _CircularTimer extends StatefulWidget {
   const _CircularTimer({
-    required this.progress,
+    required this.totalSeconds,
     required this.secondsRemaining,
     required this.color,
     required this.isRunning,
@@ -271,52 +316,105 @@ class _CircularTimer extends StatefulWidget {
     required this.phaseLabel,
   });
 
-  final double progress;
+  final int totalSeconds;
   final int secondsRemaining;
   final Color color;
   final bool isRunning;
   final int countdownSeconds;
   final String phaseLabel;
 
+  /// Where the ring is heading: a second ahead of the digits while running, so
+  /// it arrives as they change instead of jumping after them.
+  double get ringTarget {
+    final ahead = isRunning ? secondsRemaining - 1 : secondsRemaining;
+    return (ahead / totalSeconds).clamp(0.0, 1.0);
+  }
+
   @override
   State<_CircularTimer> createState() => _CircularTimerState();
 }
 
 class _CircularTimerState extends State<_CircularTimer>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _pulse;
-  late final Animation<double> _pulseAlpha;
-  late final Animation<double> _pulseScale;
+    with TickerProviderStateMixin {
+  late final AnimationController _pulse = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1800),
+  );
+  late final AnimationController _ring = AnimationController(
+    vsync: this,
+    value: (widget.secondsRemaining / widget.totalSeconds).clamp(0.0, 1.0),
+  );
+  late final Animation<double> _breath =
+      CurvedAnimation(parent: _pulse, curve: Curves.easeInOut);
+  bool _still = false;
 
   @override
-  void initState() {
-    super.initState();
-    _pulse = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1800),
-    )..repeat(reverse: true);
-    _pulseAlpha = Tween<double>(begin: 0.08, end: 0.22)
-        .animate(CurvedAnimation(parent: _pulse, curve: Curves.easeInOut));
-    _pulseScale = Tween<double>(begin: 1.0, end: 1.06)
-        .animate(CurvedAnimation(parent: _pulse, curve: Curves.easeInOut));
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _still = MediaQuery.disableAnimationsOf(context);
+    _sync();
+  }
+
+  @override
+  void didUpdateWidget(_CircularTimer old) {
+    super.didUpdateWidget(old);
+    if (old.secondsRemaining != widget.secondsRemaining ||
+        old.totalSeconds != widget.totalSeconds ||
+        old.isRunning != widget.isRunning) {
+      _sync();
+    }
+  }
+
+  void _sync() {
+    if (widget.isRunning && !_still) {
+      if (!_pulse.isAnimating) _pulse.repeat(reverse: true);
+    } else {
+      _pulse.stop();
+    }
+
+    final target = widget.ringTarget;
+    if (_still) {
+      _ring.value = target;
+      return;
+    }
+    // A tick moves the ring by a second and takes a second. Anything further is
+    // a new phase or a return from the background, and sweeps there.
+    final secondsAway = (_ring.value - target).abs() * widget.totalSeconds;
+    if (secondsAway > 2) {
+      _ring.animateTo(
+        target,
+        duration: const Duration(milliseconds: 600),
+        curve: Curves.easeOutCubic,
+      );
+    } else {
+      _ring.animateTo(
+        target,
+        duration: Duration(milliseconds: widget.isRunning ? 1000 : 200),
+      );
+    }
   }
 
   @override
   void dispose() {
     _pulse.dispose();
+    _ring.dispose();
     super.dispose();
   }
 
   String get _timeLabel {
-    final m = widget.secondsRemaining ~/ 60;
+    String two(int n) => n.toString().padLeft(2, '0');
+    final h = widget.secondsRemaining ~/ 3600;
+    final m = widget.secondsRemaining ~/ 60 % 60;
     final s = widget.secondsRemaining % 60;
-    return '${m.toString().padLeft(2, '0')}:${s.toString().padLeft(2, '0')}';
+    return h > 0 ? '$h:${two(m)}:${two(s)}' : '${two(m)}:${two(s)}';
   }
 
   String get _spokenTime {
-    final m = widget.secondsRemaining ~/ 60;
+    final h = widget.secondsRemaining ~/ 3600;
+    final m = widget.secondsRemaining ~/ 60 % 60;
     final s = widget.secondsRemaining % 60;
     final parts = <String>[
+      if (h > 0) '$h hour${h == 1 ? '' : 's'}',
       if (m > 0) '$m minute${m == 1 ? '' : 's'}',
       if (s > 0) '$s second${s == 1 ? '' : 's'}',
     ];
@@ -326,7 +424,9 @@ class _CircularTimerState extends State<_CircularTimer>
   }
 
   bool get _isCountdown =>
-      widget.isRunning && widget.secondsRemaining <= widget.countdownSeconds && widget.secondsRemaining > 0;
+      widget.isRunning &&
+      widget.secondsRemaining <= widget.countdownSeconds &&
+      widget.secondsRemaining > 0;
 
   @override
   Widget build(BuildContext context) {
@@ -339,124 +439,139 @@ class _CircularTimerState extends State<_CircularTimer>
       // are live; the rest is read on focus.
       liveRegion: countdown,
       excludeSemantics: true,
-      child: AnimatedBuilder(
-      animation: _pulse,
-      builder: (_, _) {
-        return SizedBox(
-          width: 280,
-          height: 280,
-          child: Stack(
-            alignment: Alignment.center,
-            children: [
-              if (widget.isRunning)
-                Transform.scale(
-                  scale: _pulseScale.value,
-                  child: Container(
-                    width: 260,
-                    height: 260,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                        color: widget.color.withValues(alpha: _pulseAlpha.value),
-                        width: 2,
-                      ),
-                    ),
-                  ),
-                ),
-              SizedBox(
-                width: 240,
-                height: 240,
+      child: SizedBox(
+        width: 280,
+        height: 280,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            // The ring repaints every frame while running. A layer of its own
+            // keeps that from redrawing the rest of the screen with it.
+            Positioned.fill(
+              child: RepaintBoundary(
                 child: CustomPaint(
                   painter: _TimerPainter(
-                    progress: widget.progress,
+                    progress: _ring,
+                    breath: _breath,
+                    showHalo: widget.isRunning,
                     trackColor: context.trackSurface,
                     arcColor: widget.color,
                   ),
-                  child: Center(
-                    child: AnimatedSwitcher(
-                      duration: const Duration(milliseconds: 220),
-                      switchInCurve: Curves.easeOut,
-                      switchOutCurve: Curves.easeIn,
-                      transitionBuilder: (child, anim) => ScaleTransition(
-                        scale: Tween<double>(begin: 1.45, end: 1.0)
-                            .animate(CurvedAnimation(parent: anim, curve: Curves.easeOut)),
-                        child: FadeTransition(opacity: anim, child: child),
+                ),
+              ),
+            ),
+            AnimatedSwitcher(
+              duration: const Duration(milliseconds: 220),
+              switchInCurve: Curves.easeOut,
+              switchOutCurve: Curves.easeIn,
+              transitionBuilder: (child, anim) => ScaleTransition(
+                scale: Tween<double>(begin: _still ? 1.0 : 1.3, end: 1.0)
+                    .animate(anim),
+                child: FadeTransition(opacity: anim, child: child),
+              ),
+              child: countdown
+                  ? Text(
+                      '${widget.secondsRemaining}',
+                      key: ValueKey(widget.secondsRemaining),
+                      style: TextStyle(
+                        fontSize: 96,
+                        fontWeight: FontWeight.w700,
+                        color: widget.color,
+                        letterSpacing: -4,
                       ),
-                      child: countdown
-                          ? Text(
-                              '${widget.secondsRemaining}',
-                              key: ValueKey(widget.secondsRemaining),
-                              style: TextStyle(
-                                fontSize: 96,
-                                fontWeight: FontWeight.w700,
-                                color: widget.color,
-                                letterSpacing: -4,
-                              ),
-                            )
-                          : Text(
-                              _timeLabel,
-                              key: const ValueKey('time'),
-                              style: const TextStyle(
-                                fontSize: 52,
-                                fontWeight: FontWeight.w300,
-                                letterSpacing: -2,
-                              ),
-                            ),
+                    )
+                  : SizedBox(
+                      key: const ValueKey('time'),
+                      width: 190,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          _timeLabel,
+                          style: const TextStyle(
+                            fontSize: 60,
+                            fontWeight: FontWeight.w300,
+                            letterSpacing: -2,
+                            // Digits of one width, so the time does not shift
+                            // about as it counts.
+                            fontFeatures: [FontFeature.tabularFigures()],
+                          ),
+                        ),
+                      ),
                     ),
+            ),
+            Align(
+              alignment: const Alignment(0, 0.38),
+              child: AnimatedOpacity(
+                duration: const Duration(milliseconds: 200),
+                opacity: widget.isRunning ? 0 : 1,
+                child: Text(
+                  'Paused',
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                    color: context.mutedText,
                   ),
                 ),
               ),
-            ],
-          ),
-        );
-      },
+            ),
+          ],
+        ),
       ),
     );
   }
 }
 
 class _TimerPainter extends CustomPainter {
-  const _TimerPainter({
+  _TimerPainter({
     required this.progress,
+    required this.breath,
+    required this.showHalo,
     required this.trackColor,
     required this.arcColor,
-  });
+  }) : super(repaint: Listenable.merge([progress, breath]));
 
-  final double progress;
+  final Animation<double> progress;
+  final Animation<double> breath;
+  final bool showHalo;
   final Color trackColor;
   final Color arcColor;
 
+  static const _radius = 118.0;
+  static const _strokeWidth = 10.0;
+
   @override
   void paint(Canvas canvas, Size size) {
-    final center = Offset(size.width / 2, size.height / 2);
-    final radius = size.width / 2 - 10;
-    const strokeWidth = 10.0;
+    final center = size.center(Offset.zero);
+    Paint stroke(Color color, double width) => Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = width
+      ..strokeCap = StrokeCap.round;
 
-    canvas.drawCircle(
-      center,
-      radius,
-      Paint()
-        ..color = trackColor
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = strokeWidth,
-    );
-
+    if (showHalo) {
+      canvas.drawCircle(
+        center,
+        _radius + 12 + 8 * breath.value,
+        stroke(arcColor.withValues(alpha: 0.22 - 0.14 * breath.value), 2),
+      );
+    }
+    canvas.drawCircle(center, _radius, stroke(trackColor, _strokeWidth));
+    // A round cap would leave a dot behind at zero.
+    if (progress.value <= 0) return;
     canvas.drawArc(
-      Rect.fromCircle(center: center, radius: radius),
+      Rect.fromCircle(center: center, radius: _radius),
       -pi / 2,
-      2 * pi * progress,
+      2 * pi * progress.value,
       false,
-      Paint()
-        ..color = arcColor
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = strokeWidth
-        ..strokeCap = StrokeCap.round,
+      stroke(arcColor, _strokeWidth),
     );
   }
 
   @override
   bool shouldRepaint(_TimerPainter old) =>
-      old.progress != progress || old.arcColor != arcColor;
+      old.showHalo != showHalo ||
+      old.arcColor != arcColor ||
+      old.trackColor != trackColor;
 }
 
 class _Controls extends StatelessWidget {
@@ -511,7 +626,7 @@ class _Controls extends StatelessWidget {
   }
 }
 
-class _ControlButton extends StatelessWidget {
+class _ControlButton extends StatefulWidget {
   const _ControlButton({
     required this.icon,
     required this.label,
@@ -529,7 +644,16 @@ class _ControlButton extends StatelessWidget {
   final bool large;
 
   @override
+  State<_ControlButton> createState() => _ControlButtonState();
+}
+
+class _ControlButtonState extends State<_ControlButton> {
+  bool _pressed = false;
+
+  @override
   Widget build(BuildContext context) {
+    final _ControlButton(:icon, :label, :onTap, :color, :outlined, :large) =
+        widget;
     final cs = Theme.of(context).colorScheme;
     final effectiveColor = color ?? cs.onSurface.withValues(alpha: 0.6);
     final size = large ? 72.0 : 56.0;
@@ -549,10 +673,23 @@ class _ControlButton extends StatelessWidget {
       excludeSemantics: true,
       child: GestureDetector(
         onTap: handleTap,
+        onTapDown: (_) => setState(() => _pressed = true),
+        onTapUp: (_) => setState(() => _pressed = false),
+        onTapCancel: () => setState(() => _pressed = false),
+        behavior: HitTestBehavior.opaque,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            AnimatedContainer(
+            // Every circle is centred in the same height, which lines up the
+            // captions under circles of two sizes.
+            SizedBox(
+              height: 72,
+              child: Center(
+                child: AnimatedScale(
+                  scale: _pressed ? 0.92 : 1,
+                  duration: const Duration(milliseconds: 110),
+                  curve: Curves.easeOut,
+                  child: AnimatedContainer(
               duration: const Duration(milliseconds: 150),
               width: size,
               height: size,
@@ -572,16 +709,19 @@ class _ControlButton extends StatelessWidget {
                 // A filled glyph takes its ink from the fill it sits on, so
                 // the mark holds up against a fill of any lightness.
                 color: outlined
-                    ? cs.onSurface.withValues(alpha: 0.5)
+                    ? context.mutedText
                     : effectiveColor.onFill,
+              ),
+                  ),
+                ),
               ),
             ),
             const SizedBox(height: 6),
             Text(
               label,
               style: TextStyle(
-                fontSize: 11,
-                color: cs.onSurface.withValues(alpha: 0.4),
+                fontSize: 12,
+                color: context.mutedText,
                 fontWeight: FontWeight.w500,
               ),
             ),
@@ -597,11 +737,13 @@ class _DoneScreen extends StatefulWidget {
     required this.cycleCount,
     required this.tasksPerCycle,
     required this.origin,
+    required this.focused,
   });
 
   final int cycleCount;
   final int tasksPerCycle;
   final String origin;
+  final Duration focused;
 
   @override
   State<_DoneScreen> createState() => _DoneScreenState();
@@ -672,7 +814,7 @@ class _DoneScreenState extends State<_DoneScreen>
                 const SizedBox(height: 28),
                 const Text(
                   'Session complete!',
-                  style: TextStyle(fontSize: 26, fontWeight: FontWeight.w700),
+                  style: TextStyle(fontSize: 28, fontWeight: FontWeight.w700, letterSpacing: -0.6),
                 ),
                 const SizedBox(height: 10),
                 Text(
@@ -680,20 +822,38 @@ class _DoneScreenState extends State<_DoneScreen>
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 16,
-                    color: cs.onSurface.withValues(alpha: 0.5),
+                    color: context.mutedText,
                     height: 1.5,
                   ),
                 ),
+                if (widget.focused > Duration.zero) ...[
+                  const SizedBox(height: 20),
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                    decoration: BoxDecoration(
+                      color: cs.primaryContainer,
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Text(
+                      '${widget.focused.pretty} focused',
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                        color: cs.onPrimaryContainer,
+                      ),
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 40),
                 Consumer(
-                  builder: (_, ref, _) => FilledButton.icon(
+                  builder: (_, ref, _) => FilledButton(
                     onPressed: () {
                       ref.read(tasksProvider.notifier).resetDone();
                       ref.read(sessionProvider.notifier).stop();
                       context.go(widget.origin);
                     },
-                    icon: const Icon(Icons.home_rounded),
-                    label: const Text('Back to home'),
+                    child: const Text('Done'),
                   ),
                 ),
               ],

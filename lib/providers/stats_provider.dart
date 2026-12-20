@@ -18,6 +18,19 @@ class StatsState {
   final List<SessionRecord> history;
 
   bool get hasStats => totalSessions > 0;
+
+  /// The streak as of now: still standing through the day after the last
+  /// session, gone once a whole day has been missed.
+  int get liveStreak =>
+      lastSessionDay >= localDay(DateTime.now()) - 1 ? currentStreak : 0;
+}
+
+/// The calendar day [time] falls on where the user is, as days since the epoch.
+int localDay(DateTime time) {
+  final t = time.toLocal();
+  return DateTime.utc(t.year, t.month, t.day)
+      .difference(DateTime.utc(1970))
+      .inDays;
 }
 
 class StatsNotifier extends StateNotifier<StatsState> {
@@ -28,19 +41,21 @@ class StatsNotifier extends StateNotifier<StatsState> {
           lastSessionDay: 0,
           history: [],
         )) {
-    _load();
+    _loading = _load().whenComplete(() => _loading = null);
   }
+
+  /// Null once the stored stats are in. Recording before that would write the
+  /// empty state over them.
+  Future<void>? _loading;
 
   static const _kTotal = 'stats_total';
   static const _kStreak = 'stats_streak';
   static const _kLastDay = 'stats_last_day';
   static const _kHistory = 'session_history';
 
-  static int get _today =>
-      DateTime.now().difference(DateTime.utc(1970)).inDays;
-
   Future<void> _load() async {
     final p = await SharedPreferences.getInstance();
+    if (!mounted) return;
     final historyJson = p.getString(_kHistory);
     List<SessionRecord> history = [];
     if (historyJson != null) {
@@ -57,8 +72,9 @@ class StatsNotifier extends StateNotifier<StatsState> {
     );
   }
 
-  Future<void> recordSession(SessionState session) async {
-    final today = _today;
+  Future<void> recordSession(SessionState session, DateTime completedAt) async {
+    if (_loading case final loading?) await loading;
+    final today = localDay(completedAt);
     final last = state.lastSessionDay;
 
     final streak = last == today
@@ -68,14 +84,9 @@ class StatsNotifier extends StateNotifier<StatsState> {
             : 1;
     final total = state.totalSessions + 1;
 
-    final focusMinutes = session.tasks
-            .map((t) => t.focusSeconds)
-            .fold(0, (a, b) => a + b) ~/
-        60;
-
     final record = SessionRecord(
-      completedAt: DateTime.now(),
-      focusMinutes: focusMinutes,
+      completedAt: completedAt.toLocal(),
+      focusMinutes: session.focusedSeconds ~/ 60,
       taskCount: session.tasks.length,
       taskTitles: session.tasks.map((t) => t.title).toList(),
     );

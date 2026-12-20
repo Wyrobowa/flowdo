@@ -27,6 +27,7 @@ class _DefaultIntNotifier extends StateNotifier<int> {
 
   Future<void> _load(int fallback) async {
     final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
     state = prefs.getInt(_key) ?? fallback;
   }
 
@@ -51,6 +52,7 @@ class _LastUsedIntNotifier extends StateNotifier<int?> {
 
   Future<void> _load() async {
     final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
     state = prefs.getInt(_key);
   }
 

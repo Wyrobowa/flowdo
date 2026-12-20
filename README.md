@@ -69,19 +69,23 @@ State is Riverpod `StateNotifier`s, one per concern, each persisting itself to
 
 `SessionNotifier` (`lib/providers/session_provider.dart`) is the core. It holds
 the task list, the current index, the phase (focus / break / done) and the
-seconds remaining, and drives everything through `_advance`.
+seconds remaining.
 
 Two details worth knowing before changing it:
 
 - **The countdown is derived from the wall clock, not from tick counting.** The
-  periodic timer recomputes `remaining` as `initialRemaining - elapsed` on every
-  fire, so a throttled or suspended timer self-corrects instead of drifting.
-- **`skip()` and timer expiry share the same `_advance` path**, which is what
-  makes the phase machine testable without waiting on real time.
+  engine stores when the phase ends, and `sync()` compares that with the time
+  once a second. Back from the background it walks through every phase that
+  ended in the meantime, so a suspended session lands where it should be.
+- **Alerts for every phase ahead are handed to the OS up front**, since nothing
+  in the app runs while it is suspended. Pausing, skipping, stopping or turning
+  notifications off replaces the whole schedule. It is capped at 60, because iOS
+  keeps no more than 64.
 
-Session state is written to `shared_preferences` on every tick under
-`persisted_session`, and restored in a post-frame callback when the notifier is
-constructed. Anything saved more than 24 hours ago is discarded.
+Session state is written to `shared_preferences` under `persisted_session`
+whenever the phase or the running state changes. The splash screen waits for it
+to be restored and opens the session if there is one, paused or running. Anything
+saved more than 24 hours ago is discarded.
 
 Other keys: `feature_timer`, `feature_tasks`, `theme_mode`, `default_focus_s`,
 `default_break_s`, `countdown_s`, `sounds_enabled`, `notifications_enabled`,
@@ -110,9 +114,8 @@ fire it against a disposed one.
 group — the guidelines catch unlabelled icon buttons and undersized tap targets,
 which are otherwise invisible until someone tries the app with a screen reader.
 
-The one-second tick itself is not covered — it reads `DateTime.now()`, which
-`fakeAsync` does not control, so testing it would mean real sleeps. Injecting a
-clock would fix that.
+The engine reads the time through `clockProvider`. Override it, move the clock,
+and call `sync()` to test anything that depends on time passing.
 
 ## Platform notes
 

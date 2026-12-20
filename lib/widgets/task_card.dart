@@ -20,6 +20,7 @@ class TaskCard extends ConsumerWidget {
       key: ValueKey(task.id),
       direction: DismissDirection.endToStart,
       background: Container(
+        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
         alignment: Alignment.centerRight,
         padding: const EdgeInsets.only(right: 20),
         decoration: BoxDecoration(
@@ -96,7 +97,7 @@ class TaskCard extends ConsumerWidget {
                               style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w700,
-                                color: cs.onSurface.withValues(alpha: 0.4),
+                                color: context.mutedText,
                               ),
                             ),
                           ),
@@ -118,12 +119,12 @@ class TaskCard extends ConsumerWidget {
                           fontSize: 15,
                           fontWeight: FontWeight.w600,
                           color: task.isDone
-                              ? cs.onSurface.withValues(alpha: 0.4)
+                              ? context.mutedText
                               : cs.onSurface,
                           decoration: task.isDone
                               ? TextDecoration.lineThrough
                               : TextDecoration.none,
-                          decorationColor: cs.onSurface.withValues(alpha: 0.4),
+                          decorationColor: context.mutedText,
                         ),
                         child: Text(task.title),
                       ),
@@ -133,14 +134,14 @@ class TaskCard extends ConsumerWidget {
                           _TimeChip(
                             icon: Icons.timer_outlined,
                             label: Duration(seconds: task.focusSeconds).pretty,
-                            color: cs.onSurface.withValues(alpha: 0.4),
+                            color: context.mutedText,
                           ),
                           if (task.breakSeconds > 0) ...[
                             const SizedBox(width: 6),
                             _TimeChip(
                               icon: Icons.coffee_outlined,
                               label: '${Duration(seconds: task.breakSeconds).pretty} break',
-                              color: cs.onSurface.withValues(alpha: 0.4),
+                              color: context.mutedText,
                             ),
                           ],
                         ],
@@ -151,7 +152,7 @@ class TaskCard extends ConsumerWidget {
                           task.notes,
                           style: TextStyle(
                             fontSize: 12,
-                            color: cs.onSurface.withValues(alpha: 0.5),
+                            color: context.mutedText,
                           ),
                         ),
                       ],
@@ -166,7 +167,7 @@ class TaskCard extends ConsumerWidget {
                       padding: const EdgeInsets.all(12),
                       child: Icon(
                         Icons.drag_handle,
-                        color: cs.onSurface.withValues(alpha: 0.25),
+                        color: cs.onSurface.withValues(alpha: 0.35),
                       ),
                     ),
                   ),
@@ -189,9 +190,7 @@ class TaskCard extends ConsumerWidget {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
+      useSafeArea: true,
       builder: (_) => AddTaskSheet(task: task),
     );
   }
@@ -212,14 +211,14 @@ class _TimeChip extends StatelessWidget {
   Widget build(BuildContext context) => Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 12, color: color.withValues(alpha: 0.8)),
+          Icon(icon, size: 12, color: color),
           const SizedBox(width: 3),
           Text(
             label,
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w500,
-              color: color.withValues(alpha: 0.8),
+              color: color,
             ),
           ),
         ],

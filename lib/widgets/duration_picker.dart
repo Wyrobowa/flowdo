@@ -168,7 +168,7 @@ class _UnitTile extends StatelessWidget {
               valueColor: value > 0
                   ? cs.onSurface
                   : cs.onSurface.withValues(alpha: 0.35),
-              unitColor: cs.onSurface.withValues(alpha: 0.4),
+              unitColor: context.mutedText,
             ),
           ),
         ),

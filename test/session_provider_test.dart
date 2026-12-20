@@ -19,8 +19,10 @@ Task _task({String title = 'Task', int focus = 60, int brk = 30}) =>
 
 /// The engine schedules a real `Timer.periodic`, so every container must be
 /// disposed. Tests that assert on a live session dispose explicitly.
-Future<ProviderContainer> _warmContainer() async {
-  final container = ProviderContainer();
+Future<ProviderContainer> _warmContainer({DateTime Function()? clock}) async {
+  final container = ProviderContainer(
+    overrides: [if (clock != null) clockProvider.overrideWithValue(clock)],
+  );
   // Let both toggles load as disabled before the engine runs, so no test ever
   // reaches the audio or notification plugins through them.
   container.read(soundsEnabledProvider);
@@ -210,6 +212,79 @@ void main() {
     });
   });
 
+  // sync() is what the one-second timer calls, so moving the clock and calling
+  // it is what waking from the background looks like to the engine.
+  group('keeping up with the clock', () {
+    late DateTime now;
+    setUp(() => now = DateTime(2026, 5, 4, 10));
+    void pass(Duration d) => now = now.add(d);
+
+    test('counts down by the clock', () async {
+      final container = await _warmContainer(clock: () => now);
+      final notifier = container.read(sessionProvider.notifier);
+      notifier.start([_task(focus: 300)]);
+
+      pass(const Duration(seconds: 100));
+      notifier.sync();
+
+      expect(container.read(sessionProvider)!.secondsRemaining, 200);
+      container.dispose();
+    });
+
+    test('lands in the right phase after several passed in the background',
+        () async {
+      final container = await _warmContainer(clock: () => now);
+      final notifier = container.read(sessionProvider.notifier);
+      notifier.start([
+        _task(title: 'first', focus: 1500, brk: 300),
+        _task(title: 'second', focus: 1500, brk: 300),
+        _task(title: 'third', focus: 1500, brk: 300),
+      ]);
+
+      pass(const Duration(minutes: 58)); // 25 + 5 + 25, then 3 into a break
+      notifier.sync();
+
+      final state = container.read(sessionProvider)!;
+      expect(state.currentTask!.title, 'second');
+      expect(state.phase, SessionPhase.breakTime);
+      expect(state.secondsRemaining, 120);
+      expect(state.focusedSeconds, 3000);
+      container.dispose();
+    });
+
+    test('pausing stops the clock and resuming picks it up', () async {
+      final container = await _warmContainer(clock: () => now);
+      final notifier = container.read(sessionProvider.notifier);
+      notifier.start([_task(focus: 300)]);
+
+      pass(const Duration(seconds: 60));
+      notifier.togglePause();
+      pass(const Duration(hours: 1));
+      notifier.sync();
+      expect(container.read(sessionProvider)!.secondsRemaining, 240);
+
+      notifier.togglePause();
+      pass(const Duration(seconds: 40));
+      notifier.sync();
+      expect(container.read(sessionProvider)!.secondsRemaining, 200);
+      container.dispose();
+    });
+
+    test('a skipped focus phase counts only the time spent in it', () async {
+      final container = await _warmContainer(clock: () => now);
+      final notifier = container.read(sessionProvider.notifier);
+      notifier.start([_task(focus: 1500, brk: 0), _task(focus: 600, brk: 0)]);
+
+      pass(const Duration(minutes: 5));
+      notifier.skip();
+      pass(const Duration(minutes: 10));
+      notifier.sync();
+
+      expect(container.read(statsProvider).history.single.focusMinutes, 15);
+      container.dispose();
+    });
+  });
+
   group('pause and stop', () {
     test('togglePause flips isRunning both ways', () async {
       final container = await _warmContainer();
@@ -272,7 +347,8 @@ void main() {
       expect(container.read(sessionProvider)!.phase, SessionPhase.done);
       expect(stats.totalSessions, 1);
       expect(stats.history.single.taskCount, 2);
-      expect(stats.history.single.focusMinutes, 2);
+      // Both were skipped the moment they began.
+      expect(stats.history.single.focusMinutes, 0);
       expect(stats.history.single.taskTitles, ['first', 'second']);
 
       container.dispose();
@@ -291,14 +367,86 @@ void main() {
   });
 
   group('notification side effects', () {
-    test('starting a session schedules its phase end', () async {
+    test('starting a session schedules every phase ahead', () async {
+      SharedPreferences.setMockInitialValues({
+        'sounds_enabled': false,
+        'notifications_enabled': true,
+      });
       final container = await _warmContainer();
       notificationCalls.clear();
 
-      container.read(sessionProvider.notifier).start([_task(focus: 300)]);
+      container
+          .read(sessionProvider.notifier)
+          .start([_task(), _task(brk: 0), _task()]);
       await pumpEventQueue();
 
-      expect(notificationCalls, contains('zonedSchedule'));
+      expect(notificationCalls.where((c) => c == 'zonedSchedule'), hasLength(5));
+      container.dispose();
+    });
+
+    test('a long session stays under the iOS limit of 64 pending', () async {
+      SharedPreferences.setMockInitialValues({
+        'sounds_enabled': false,
+        'notifications_enabled': true,
+      });
+      final container = await _warmContainer();
+      notificationCalls.clear();
+
+      container
+          .read(sessionProvider.notifier)
+          .start([for (var i = 0; i < 60; i++) _task()]);
+      await pumpEventQueue(times: 400);
+
+      expect(notificationCalls.where((c) => c == 'zonedSchedule'), hasLength(60));
+      container.dispose();
+    });
+
+    test('nothing is scheduled while notifications are switched off', () async {
+      final container = await _warmContainer();
+      notificationCalls.clear();
+
+      container.read(sessionProvider.notifier).start([_task()]);
+      await pumpEventQueue();
+
+      expect(notificationCalls, isNot(contains('zonedSchedule')));
+      container.dispose();
+    });
+
+    test('switching notifications off mid-session clears the schedule',
+        () async {
+      SharedPreferences.setMockInitialValues({
+        'sounds_enabled': false,
+        'notifications_enabled': true,
+      });
+      final container = await _warmContainer();
+      container.read(sessionProvider.notifier).start([_task()]);
+      await pumpEventQueue();
+      notificationCalls.clear();
+
+      await container.read(notificationsEnabledProvider.notifier).set(false);
+      await pumpEventQueue();
+
+      expect(notificationCalls, ['cancelAllPendingNotifications']);
+      container.dispose();
+    });
+
+    test('a pause landing mid-schedule leaves nothing pending', () async {
+      SharedPreferences.setMockInitialValues({
+        'sounds_enabled': false,
+        'notifications_enabled': true,
+      });
+      final container = await _warmContainer();
+      notificationCalls.clear();
+
+      final notifier = container.read(sessionProvider.notifier);
+      notifier.start([for (var i = 0; i < 20; i++) _task()]);
+      await pumpEventQueue(times: 5);
+      notifier.togglePause();
+      await pumpEventQueue(times: 400);
+
+      final lastClear =
+          notificationCalls.lastIndexOf('cancelAllPendingNotifications');
+      expect(notificationCalls.lastIndexOf('zonedSchedule'), lessThan(lastClear));
       container.dispose();
     });
 
@@ -312,7 +460,7 @@ void main() {
       notifier.togglePause();
       await pumpEventQueue();
 
-      expect(notificationCalls, contains('cancel'));
+      expect(notificationCalls, ['cancelAllPendingNotifications']);
       container.dispose();
     });
 
@@ -479,21 +627,92 @@ void main() {
       container.dispose();
     });
 
-    test('a paused session is not resumed', () async {
+    test('a paused session comes back paused, with no time lost', () async {
       SharedPreferences.setMockInitialValues({
         'sounds_enabled': false,
         'notifications_enabled': false,
         'persisted_session': _persistedSession(
           tasks: [_task()],
           secondsRemaining: 600,
-          savedAt: DateTime.now(),
+          savedAt: DateTime.now().subtract(const Duration(hours: 2)),
           isRunning: false,
         ),
       });
 
       final container = await _warmContainer();
 
+      final state = container.read(sessionProvider)!;
+      expect(state.isRunning, isFalse);
+      expect(state.secondsRemaining, 600);
+      container.dispose();
+    });
+
+    test('a session that ended while the app was closed is recorded, on top of '
+        'the history already there', () async {
+      final savedAt = DateTime.now().subtract(const Duration(hours: 1));
+      SharedPreferences.setMockInitialValues({
+        'sounds_enabled': false,
+        'notifications_enabled': false,
+        'stats_total': 7,
+        'persisted_session': _persistedSession(
+          tasks: [_task(focus: 600, brk: 60), _task(focus: 600, brk: 60)],
+          secondsRemaining: 600,
+          savedAt: savedAt,
+        ),
+      });
+
+      // Not the warmed one: the stats must still be unread at this point.
+      final container = ProviderContainer();
+      final notifier = container.read(sessionProvider.notifier);
+      _pumpFrame();
+      await notifier.restored;
+      await pumpEventQueue();
+
+      expect(container.read(sessionProvider)!.phase, SessionPhase.done);
+      final stats = container.read(statsProvider);
+      expect(stats.totalSessions, 8);
+      expect(stats.history.single.focusMinutes, 20);
+      expect(
+        stats.history.single.completedAt
+            .difference(savedAt.add(const Duration(minutes: 22)))
+            .inSeconds,
+        0,
+      );
+      container.dispose();
+    });
+
+    test('a saved session never replaces one already started', () async {
+      SharedPreferences.setMockInitialValues({
+        'sounds_enabled': false,
+        'notifications_enabled': false,
+        'persisted_session': _persistedSession(
+          tasks: [_task(title: 'saved')],
+          secondsRemaining: 60,
+          savedAt: DateTime.now(),
+        ),
+      });
+      final container = ProviderContainer();
+      final notifier = container.read(sessionProvider.notifier);
+      notifier.start([_task(title: 'new')]);
+      _pumpFrame();
+      await notifier.restored;
+
+      expect(container.read(sessionProvider)!.currentTask!.title, 'new');
+      container.dispose();
+    });
+
+    test('an unreadable save is dropped rather than blocking launch', () async {
+      SharedPreferences.setMockInitialValues({
+        'sounds_enabled': false,
+        'notifications_enabled': false,
+        'persisted_session': '{broken',
+      });
+      final container = await _warmContainer();
+
+      await container.read(sessionProvider.notifier).restored;
       expect(container.read(sessionProvider), isNull);
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getString('persisted_session'), isNull);
       container.dispose();
     });
 

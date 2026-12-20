@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../extensions.dart';
 import '../providers/features_provider.dart';
 import '../providers/notifications_provider.dart';
 import '../services/notification_service.dart';
@@ -112,10 +113,14 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(
-                          data.icon,
-                          size: 80,
-                          color: cs.primary,
+                        Container(
+                          width: 136,
+                          height: 136,
+                          decoration: BoxDecoration(
+                            color: cs.primary.withValues(alpha: 0.1),
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(data.icon, size: 64, color: cs.primary),
                         ),
                         const SizedBox(height: 32),
                         Text(
@@ -125,6 +130,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                             fontSize: 26,
                             fontWeight: FontWeight.w700,
                             height: 1.2,
+                            letterSpacing: -0.5,
                           ),
                         ),
                         const SizedBox(height: 16),
@@ -133,7 +139,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             fontSize: 16,
-                            color: cs.onSurface.withValues(alpha: 0.55),
+                            color: context.mutedText,
                             height: 1.5,
                           ),
                         ),
@@ -144,33 +150,38 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(40, 16, 40, 48),
-              child: isLast
-                  ? FilledButton(
-                      onPressed: _finish,
-                      child: const Text('Get started'),
-                    )
-                  : GestureDetector(
-                      onTap: _next,
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: List.generate(
-                          _pages.length,
-                          (i) => AnimatedContainer(
-                            duration: const Duration(milliseconds: 200),
-                            margin: const EdgeInsets.symmetric(horizontal: 4),
-                            width: i == _page ? 20 : 8,
-                            height: 8,
-                            decoration: BoxDecoration(
-                              color: i == _page
-                                  ? cs.primary
-                                  : cs.onSurface.withValues(alpha: 0.2),
-                              borderRadius: BorderRadius.circular(4),
-                            ),
+              padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
+              child: Column(
+                children: [
+                  Semantics(
+                    label: 'Page ${_page + 1} of ${_pages.length}',
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: List.generate(
+                        _pages.length,
+                        (i) => AnimatedContainer(
+                          duration: const Duration(milliseconds: 250),
+                          curve: Curves.easeOutCubic,
+                          margin: const EdgeInsets.symmetric(horizontal: 4),
+                          width: i == _page ? 20 : 8,
+                          height: 8,
+                          decoration: BoxDecoration(
+                            color: i == _page
+                                ? cs.primary
+                                : cs.onSurface.withValues(alpha: 0.2),
+                            borderRadius: BorderRadius.circular(4),
                           ),
                         ),
                       ),
                     ),
+                  ),
+                  const SizedBox(height: 32),
+                  FilledButton(
+                    onPressed: _next,
+                    child: Text(isLast ? 'Get started' : 'Continue'),
+                  ),
+                ],
+              ),
             ),
           ],
         ),

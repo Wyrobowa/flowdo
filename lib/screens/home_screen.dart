@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../extensions.dart';
+import '../widgets/back_to.dart';
 import '../models/task.dart';
 import '../providers/features_provider.dart';
 import '../providers/session_provider.dart';
@@ -21,71 +22,80 @@ class HomeScreen extends ConsumerWidget {
     final doneCount = tasks.where((t) => t.isDone).length;
     final home = ref.watch(homeRouteProvider);
 
-    return Scaffold(
-      appBar: AppBar(
-        // Nothing sits behind this screen when tasks are the only mode, so it
-        // carries no back arrow then — and Settings has to be here either way,
-        // since the mode picker it otherwise lives on may never be shown.
-        automaticallyImplyLeading: false,
-        leading: home == '/tasks'
-            ? null
-            : IconButton(
-                icon: const Icon(Icons.arrow_back),
-                tooltip: 'Back',
-                onPressed: () => context.go(home),
+    return BackTo(
+      route: home == '/tasks' ? null : home,
+      child: Scaffold(
+        // The only text fields are in the sheet, which moves for the keyboard
+        // itself. Resizing this screen behind it would just squash it.
+        resizeToAvoidBottomInset: false,
+        appBar: AppBar(
+          // Nothing sits behind this screen when tasks are the only mode, so it
+          // carries no back arrow then — and Settings has to be here either way,
+          // since the mode picker it otherwise lives on may never be shown.
+          automaticallyImplyLeading: false,
+          leading: home == '/tasks'
+              ? null
+              : IconButton(
+                  icon: const Icon(Icons.arrow_back),
+                  tooltip: 'Back',
+                  onPressed: () => context.go(home),
+                ),
+          titleSpacing: home == '/tasks' ? 20 : null,
+          title: const Text('Tasks & breaks'),
+          actions: [
+            if (doneCount > 0)
+              TextButton.icon(
+                onPressed: () => ref.read(tasksProvider.notifier).resetDone(),
+                icon: const Icon(Icons.refresh, size: 18),
+                label: const Text('Reset'),
               ),
-        title: const Text('Tasks & breaks'),
-        actions: [
-          if (doneCount > 0)
-            TextButton.icon(
-              onPressed: () => ref.read(tasksProvider.notifier).resetDone(),
-              icon: const Icon(Icons.refresh, size: 18),
-              label: const Text('Reset'),
+            IconButton(
+              icon: const Icon(Icons.settings_outlined),
+              tooltip: 'Settings',
+              onPressed: () => context.go('/settings'),
             ),
-          IconButton(
-            icon: const Icon(Icons.settings_outlined),
-            tooltip: 'Settings',
-            onPressed: () => context.go('/settings'),
-          ),
-          const SizedBox(width: 4),
-        ],
-      ),
-      body: tasks.isEmpty
-          ? _EmptyState(onAdd: () => _openAddTask(context))
-          : Column(
-              children: [
-                _ProgressHeader(tasks: tasks),
-                Expanded(
-                  child: ReorderableListView.builder(
-                    buildDefaultDragHandles: false,
-                    padding: const EdgeInsets.only(bottom: 120),
-                    itemCount: tasks.length,
-                    onReorder: (oldIndex, newIndex) =>
-                        ref.read(tasksProvider.notifier).reorder(oldIndex, newIndex),
-                    itemBuilder: (_, i) => TaskCard(
-                      key: ValueKey(tasks[i].id),
-                      task: tasks[i],
-                      index: i,
+            const SizedBox(width: 4),
+          ],
+        ),
+        body: tasks.isEmpty
+            ? _EmptyState(onAdd: () => _openAddTask(context))
+            : Column(
+                children: [
+                  _ProgressHeader(tasks: tasks),
+                  Expanded(
+                    child: ReorderableListView.builder(
+                      buildDefaultDragHandles: false,
+                      // Room for the last card to scroll clear of the add button.
+                      padding: const EdgeInsets.only(bottom: 88),
+                      itemCount: tasks.length,
+                      onReorder: (oldIndex, newIndex) =>
+                          ref.read(tasksProvider.notifier).reorder(oldIndex, newIndex),
+                      itemBuilder: (_, i) => TaskCard(
+                        key: ValueKey(tasks[i].id),
+                        task: tasks[i],
+                        index: i,
+                      ),
                     ),
                   ),
-                ),
-              ],
-            ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () => _openAddTask(context),
-        tooltip: 'Add task',
-        child: const Icon(Icons.add),
+                ],
+              ),
+        // The empty list has its own, larger add button.
+        floatingActionButton: tasks.isEmpty
+            ? null
+            : FloatingActionButton(
+                onPressed: () => _openAddTask(context),
+                tooltip: 'Add task',
+                child: const Icon(Icons.add_rounded),
+              ),
+        bottomNavigationBar: pending.isEmpty ? null : const _StartSessionBar(),
       ),
-      bottomSheet: pending.isEmpty ? null : const _StartSessionBar(),
     );
   }
 
   void _openAddTask(BuildContext context) => showModalBottomSheet(
         context: context,
         isScrollControlled: true,
-        shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-        ),
+        useSafeArea: true,
         builder: (_) => const AddTaskSheet(),
       );
 }
@@ -113,7 +123,7 @@ class _ProgressHeader extends StatelessWidget {
                 '$done of $total tasks done',
                 style: TextStyle(
                   fontSize: 13,
-                  color: cs.onSurface.withValues(alpha: 0.5),
+                  color: context.mutedText,
                   fontWeight: FontWeight.w500,
                 ),
               ),
@@ -130,10 +140,15 @@ class _ProgressHeader extends StatelessWidget {
           const SizedBox(height: 6),
           ClipRRect(
             borderRadius: BorderRadius.circular(4),
-            child: LinearProgressIndicator(
-              value: progress,
-              minHeight: 5,
-              backgroundColor: context.trackSurface,
+            child: TweenAnimationBuilder<double>(
+              tween: Tween(end: progress),
+              duration: const Duration(milliseconds: 350),
+              curve: Curves.easeOutCubic,
+              builder: (context, value, _) => LinearProgressIndicator(
+                value: value,
+                minHeight: 5,
+                backgroundColor: context.trackSurface,
+              ),
             ),
           ),
         ],
@@ -176,39 +191,31 @@ class _StartSessionBarState extends ConsumerState<_StartSessionBar> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Row(
-            // The picker grows downward when it opens; the label stays where
-            // it is, boxed to the closed tile's height.
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SizedBox(
-                height: 48,
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    'Repeat',
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: cs.onSurface.withValues(alpha: 0.5),
-                    ),
+              Expanded(
+                child: Text(
+                  'Repeat list',
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                    color: cs.onSurface,
                   ),
                 ),
               ),
-              const SizedBox(width: 12),
-              Expanded(
+              SizedBox(
+                width: 168,
                 child: RepeatPicker(
                   initial: _cycles,
                   // A pass here is the whole pending list, so the session is
                   // max x pending.length long: six passes of ten tasks is
                   // already a day of focus.
                   max: 6,
-                  compact: true,
                   onChanged: (v) => setState(() => _cycles = v),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
           FilledButton.icon(
             onPressed: () {
               HapticFeedback.mediumImpact();
@@ -259,7 +266,7 @@ class _EmptyState extends StatelessWidget {
             const SizedBox(height: 20),
             const Text(
               'No tasks yet',
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
+              style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, letterSpacing: -0.3),
             ),
             const SizedBox(height: 8),
             Text(
@@ -267,7 +274,7 @@ class _EmptyState extends StatelessWidget {
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 14,
-                color: cs.onSurface.withValues(alpha: 0.5),
+                color: context.mutedText,
                 height: 1.5,
               ),
             ),
