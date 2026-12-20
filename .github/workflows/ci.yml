@@ -19,7 +19,7 @@ jobs:
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
           channel: stable
-          flutter-version: 3.41.9
+          flutter-version: 3.50.3
           cache: true
           pub-cache: true
 
@@ -27,7 +27,8 @@ jobs:
         run: flutter pub get
 
       - name: Analyze project source
-        run: flutter analyze
+        # Newer Flutter flags every material.dart import as an info-level notice.
+        run: flutter analyze --no-fatal-infos
 
       - name: Run tests
         run: flutter test
@@ -50,7 +51,7 @@ jobs:
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
           channel: stable
-          flutter-version: 3.41.9
+          flutter-version: 3.50.3
           cache: true
           pub-cache: true
 

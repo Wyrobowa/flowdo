@@ -27,7 +27,11 @@ class NotificationService {
       defaultPresentSound: false, // we play our own sounds
     );
     await _plugin.initialize(
-      const InitializationSettings(android: android, iOS: darwin, macOS: darwin),
+      settings: const InitializationSettings(
+        android: android,
+        iOS: darwin,
+        macOS: darwin,
+      ),
     );
   }
 
@@ -94,7 +98,12 @@ class NotificationService {
       iOS: DarwinNotificationDetails(),
       macOS: DarwinNotificationDetails(),
     );
-    await _plugin.show(0, title, body, details);
+    await _plugin.show(
+      id: 0,
+      title: title,
+      body: body,
+      notificationDetails: details,
+    );
   }
 
   static Future<void> schedule(
@@ -122,14 +131,12 @@ class NotificationService {
         : AndroidScheduleMode.inexactAllowWhileIdle;
     try {
       await _plugin.zonedSchedule(
-        id.hashCode,
-        title,
-        body,
-        tzWhen,
-        details,
+        id: id.hashCode,
+        title: title,
+        body: body,
+        scheduledDate: tzWhen,
+        notificationDetails: details,
         androidScheduleMode: mode,
-        uiLocalNotificationDateInterpretation:
-            UILocalNotificationDateInterpretation.absoluteTime,
       );
     } on PlatformException catch (e) {
       // The permission can be revoked between the check and the call.
@@ -139,7 +146,7 @@ class NotificationService {
 
   static Future<void> cancel(String id) async {
     if (kIsWeb) return;
-    await _plugin.cancel(id.hashCode);
+    await _plugin.cancel(id: id.hashCode);
   }
 
   static Future<void> cancelAll() async {
