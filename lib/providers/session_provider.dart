@@ -49,9 +49,6 @@ class SessionState {
         : task.breakSeconds;
   }
 
-  double get progress =>
-      totalSeconds > 0 ? secondsRemaining / totalSeconds : 0;
-
   // Cycle-aware progress helpers
   int get currentCycle =>
       cycleSize > 0 ? currentIndex ~/ cycleSize + 1 : 1;

@@ -33,7 +33,8 @@ class HistoryScreen extends ConsumerWidget {
                 itemBuilder: (context, index) {
                   final record = history[index];
                   final day = localDay(record.completedAt);
-                  final startsDay = index == 0 ||
+                  final startsDay =
+                      index == 0 ||
                       localDay(history[index - 1].completedAt) != day;
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -67,8 +68,18 @@ class HistoryScreen extends ConsumerWidget {
     if (daysAgo == 1) return 'Yesterday';
     const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
     const months = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
     ];
     return '${weekdays[date.weekday - 1]} ${date.day} ${months[date.month - 1]}';
   }
@@ -132,29 +143,29 @@ class _EmptyHistory extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Center(
-        child: Padding(
-          padding: const EdgeInsets.all(40),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.history_rounded, size: 48, color: context.mutedText),
-              const SizedBox(height: 16),
-              const Text(
-                'No sessions yet',
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: -0.3,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                'Finished sessions show up here.',
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 15, color: context.mutedText),
-              ),
-            ],
+    child: Padding(
+      padding: const EdgeInsets.all(40),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.history_rounded, size: 48, color: context.mutedText),
+          const SizedBox(height: 16),
+          const Text(
+            'No sessions yet',
+            style: TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.w700,
+              letterSpacing: -0.3,
+            ),
           ),
-        ),
-      );
+          const SizedBox(height: 8),
+          Text(
+            'Finished sessions show up here.',
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 15, color: context.mutedText),
+          ),
+        ],
+      ),
+    ),
+  );
 }

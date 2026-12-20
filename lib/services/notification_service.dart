@@ -1,5 +1,4 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart' as tz;
 import 'package:timezone/data/latest.dart' as tz;
@@ -155,9 +154,10 @@ class NotificationService {
             androidScheduleMode: mode,
           );
         }
-      } on PlatformException catch (e) {
-        // The permission can be revoked between the check and the call.
-        debugPrint('Could not schedule alerts: ${e.code}');
+      } catch (e) {
+        // The permission can be revoked between the check and the call. Nothing
+        // may escape: a failed link would fail every replacement after it.
+        debugPrint('Could not schedule alerts: $e');
       }
     });
   }

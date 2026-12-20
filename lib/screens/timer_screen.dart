@@ -50,11 +50,9 @@ class _TimerScreenState extends ConsumerState<TimerScreen> {
       breakSeconds: breakSecs,
     );
     final tasks = List.generate(_cycles, (_) => task);
-    ref.read(sessionProvider.notifier).start(
-      tasks,
-      cycleSize: _cycles > 1 ? 1 : 0,
-      origin: '/timer',
-    );
+    ref
+        .read(sessionProvider.notifier)
+        .start(tasks, cycleSize: _cycles > 1 ? 1 : 0, origin: '/timer');
     context.go('/session');
   }
 
@@ -144,13 +142,13 @@ class _Label extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Text(
-        text,
-        style: TextStyle(
-          fontSize: 14,
-          fontWeight: FontWeight.w600,
-          color: context.mutedText,
-        ),
-      );
+    text,
+    style: TextStyle(
+      fontSize: 14,
+      fontWeight: FontWeight.w600,
+      color: context.mutedText,
+    ),
+  );
 }
 
 class _Preview extends StatelessWidget {
@@ -178,44 +176,44 @@ class _Preview extends StatelessWidget {
       child: FittedBox(
         fit: BoxFit.scaleDown,
         child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          _PreviewPill(
-            icon: Icons.timer_outlined,
-            label: '${focusDuration.pretty} focus',
-            color: cs.primary,
-          ),
-          if (breakDuration.inSeconds > 0) ...[
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              child: Icon(
-                Icons.arrow_forward_rounded,
-                size: 14,
-                color: cs.onSurface.withValues(alpha: 0.3),
-              ),
-            ),
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
             _PreviewPill(
-              icon: Icons.coffee_outlined,
-              label: '${breakDuration.pretty} break',
-              color: context.mutedText,
+              icon: Icons.timer_outlined,
+              label: '${focusDuration.pretty} focus',
+              color: cs.primary,
             ),
-          ],
-          if (cycles > 1) ...[
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              child: Icon(
-                Icons.arrow_forward_rounded,
-                size: 14,
-                color: cs.onSurface.withValues(alpha: 0.3),
+            if (breakDuration.inSeconds > 0) ...[
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: Icon(
+                  Icons.arrow_forward_rounded,
+                  size: 14,
+                  color: cs.onSurface.withValues(alpha: 0.3),
+                ),
               ),
-            ),
-            _PreviewPill(
-              icon: Icons.repeat_rounded,
-              label: '×$cycles',
-              color: context.mutedText,
-            ),
+              _PreviewPill(
+                icon: Icons.coffee_outlined,
+                label: '${breakDuration.pretty} break',
+                color: context.mutedText,
+              ),
+            ],
+            if (cycles > 1) ...[
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: Icon(
+                  Icons.arrow_forward_rounded,
+                  size: 14,
+                  color: cs.onSurface.withValues(alpha: 0.3),
+                ),
+              ),
+              _PreviewPill(
+                icon: Icons.repeat_rounded,
+                label: '×$cycles',
+                color: context.mutedText,
+              ),
+            ],
           ],
-        ],
         ),
       ),
     );
@@ -235,18 +233,18 @@ class _PreviewPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 15, color: color),
-          const SizedBox(width: 5),
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: 15,
-              fontWeight: FontWeight.w600,
-              color: color,
-            ),
-          ),
-        ],
-      );
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Icon(icon, size: 15, color: color),
+      const SizedBox(width: 5),
+      Text(
+        label,
+        style: TextStyle(
+          fontSize: 15,
+          fontWeight: FontWeight.w600,
+          color: color,
+        ),
+      ),
+    ],
+  );
 }

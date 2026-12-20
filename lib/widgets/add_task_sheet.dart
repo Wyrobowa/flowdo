@@ -53,19 +53,23 @@ class _AddTaskSheetState extends ConsumerState<AddTaskSheet> {
     final notes = _notesCtrl.text.trim();
     final notifier = ref.read(tasksProvider.notifier);
     if (widget.task == null) {
-      notifier.add(Task(
-        title: title,
-        focusSeconds: focusSecs,
-        breakSeconds: breakSecs,
-        notes: notes,
-      ));
+      notifier.add(
+        Task(
+          title: title,
+          focusSeconds: focusSecs,
+          breakSeconds: breakSecs,
+          notes: notes,
+        ),
+      );
     } else {
-      notifier.update(widget.task!.copyWith(
-        title: title,
-        focusSeconds: focusSecs,
-        breakSeconds: breakSecs,
-        notes: notes,
-      ));
+      notifier.update(
+        widget.task!.copyWith(
+          title: title,
+          focusSeconds: focusSecs,
+          breakSeconds: breakSecs,
+          notes: notes,
+        ),
+      );
     }
     Navigator.of(context).pop();
   }
@@ -83,75 +87,87 @@ class _AddTaskSheetState extends ConsumerState<AddTaskSheet> {
         // overflowing.
         Flexible(
           child: SingleChildScrollView(
-          padding: EdgeInsets.fromLTRB(
-            24,
-            12,
-            24,
-            MediaQuery.of(context).viewInsets.bottom + 24,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Text(
-                    widget.task == null ? 'New task' : 'Edit task',
-                    style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, letterSpacing: -0.3),
-                  ),
-                  if (widget.task != null) ...[
-                    const Spacer(),
-                    IconButton(
-                      icon: Icon(Icons.delete_outline, color: cs.error),
-                      tooltip: 'Delete task',
-                      onPressed: () {
-                        ref.read(tasksProvider.notifier).remove(widget.task!.id);
-                        Navigator.of(context).pop();
-                      },
+            padding: EdgeInsets.fromLTRB(
+              24,
+              12,
+              24,
+              MediaQuery.of(context).viewInsets.bottom + 24,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Text(
+                      widget.task == null ? 'New task' : 'Edit task',
+                      style: const TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: -0.3,
+                      ),
                     ),
+                    if (widget.task != null) ...[
+                      const Spacer(),
+                      IconButton(
+                        icon: Icon(Icons.delete_outline, color: cs.error),
+                        tooltip: 'Delete task',
+                        onPressed: () {
+                          ref
+                              .read(tasksProvider.notifier)
+                              .remove(widget.task!.id);
+                          Navigator.of(context).pop();
+                        },
+                      ),
+                    ],
                   ],
-                ],
-              ),
-              const SizedBox(height: 20),
-              TextField(
-                controller: _titleCtrl,
-                autofocus: true,
-                textCapitalization: TextCapitalization.sentences,
-                decoration: const InputDecoration(hintText: 'What do you want to work on?'),
-                onSubmitted: (_) => _save(),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: _notesCtrl,
-                autofocus: false,
-                textCapitalization: TextCapitalization.sentences,
-                minLines: 1,
-                maxLines: 3,
-                decoration: const InputDecoration(hintText: 'Add a note (optional)'),
-              ),
-              const SizedBox(height: 24),
-              _SectionLabel(label: 'Focus time'),
-              const SizedBox(height: 8),
-              DurationPicker(
-                initial: _focusDuration,
-                onChanged: (d) => setState(() => _focusDuration = d),
-              ),
-              const SizedBox(height: 20),
-              _SectionLabel(label: 'Break after'),
-              const SizedBox(height: 8),
-              DurationPicker(
-                initial: _breakDuration,
-                onChanged: (d) => setState(() => _breakDuration = d),
-              ),
-              const SizedBox(height: 24),
-              FilledButton(
-                onPressed: isValid ? _save : null,
-                style: FilledButton.styleFrom(backgroundColor: cs.primary),
-                child: Text(widget.task == null ? 'Add task' : 'Save changes'),
-              ),
-            ],
+                ),
+                const SizedBox(height: 20),
+                TextField(
+                  controller: _titleCtrl,
+                  autofocus: true,
+                  textCapitalization: TextCapitalization.sentences,
+                  decoration: const InputDecoration(
+                    hintText: 'What do you want to work on?',
+                  ),
+                  onSubmitted: (_) => _save(),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: _notesCtrl,
+                  autofocus: false,
+                  textCapitalization: TextCapitalization.sentences,
+                  minLines: 1,
+                  maxLines: 3,
+                  decoration: const InputDecoration(
+                    hintText: 'Add a note (optional)',
+                  ),
+                ),
+                const SizedBox(height: 24),
+                _SectionLabel(label: 'Focus time'),
+                const SizedBox(height: 8),
+                DurationPicker(
+                  initial: _focusDuration,
+                  onChanged: (d) => setState(() => _focusDuration = d),
+                ),
+                const SizedBox(height: 20),
+                _SectionLabel(label: 'Break after'),
+                const SizedBox(height: 8),
+                DurationPicker(
+                  initial: _breakDuration,
+                  onChanged: (d) => setState(() => _breakDuration = d),
+                ),
+                const SizedBox(height: 24),
+                FilledButton(
+                  onPressed: isValid ? _save : null,
+                  style: FilledButton.styleFrom(backgroundColor: cs.primary),
+                  child: Text(
+                    widget.task == null ? 'Add task' : 'Save changes',
+                  ),
+                ),
+              ],
+            ),
           ),
-        ),
         ),
       ],
     );
@@ -163,18 +179,20 @@ class _SheetHandle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(top: 12, bottom: 4),
-        child: Center(
-          child: Container(
-            width: 36,
-            height: 4,
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.15),
-              borderRadius: BorderRadius.circular(2),
-            ),
-          ),
+    padding: const EdgeInsets.only(top: 12, bottom: 4),
+    child: Center(
+      child: Container(
+        width: 36,
+        height: 4,
+        decoration: BoxDecoration(
+          color: Theme.of(
+            context,
+          ).colorScheme.onSurface.withValues(alpha: 0.15),
+          borderRadius: BorderRadius.circular(2),
         ),
-      );
+      ),
+    ),
+  );
 }
 
 class _SectionLabel extends StatelessWidget {
@@ -183,11 +201,11 @@ class _SectionLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Text(
-        label,
-        style: TextStyle(
-          fontSize: 13,
-          fontWeight: FontWeight.w600,
-          color: context.mutedText,
-        ),
-      );
+    label,
+    style: TextStyle(
+      fontSize: 13,
+      fontWeight: FontWeight.w600,
+      color: context.mutedText,
+    ),
+  );
 }

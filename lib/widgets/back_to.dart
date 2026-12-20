@@ -15,10 +15,10 @@ class BackTo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => PopScope(
-        canPop: route == null,
-        onPopInvokedWithResult: (didPop, _) {
-          if (!didPop && route != null) context.go(route!);
-        },
-        child: child,
-      );
+    canPop: route == null,
+    onPopInvokedWithResult: (didPop, _) {
+      if (!didPop && route != null) context.go(route!);
+    },
+    child: child,
+  );
 }
