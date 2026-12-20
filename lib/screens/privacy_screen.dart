@@ -7,8 +7,6 @@ class PrivacyScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-
     return BackTo(
       route: '/settings',
       child: Scaffold(
@@ -39,8 +37,8 @@ class PrivacyScreen extends StatelessWidget {
             ),
             _Section(
               title: 'Contact',
-              body: 'Questions or concerns? Reach out at support@flowdo.app',
-              bodyColor: cs.primary,
+              body: 'Questions or concerns? Email aniawyroba@gmail.com, or open '
+                  'an issue at github.com/Wyrobowa/flowdo/issues.',
             ),
           ],
         ),
@@ -53,12 +51,10 @@ class _Section extends StatelessWidget {
   const _Section({
     required this.title,
     required this.body,
-    this.bodyColor,
   });
 
   final String title;
   final String body;
-  final Color? bodyColor;
 
   @override
   Widget build(BuildContext context) {
@@ -76,11 +72,12 @@ class _Section extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 8),
-          Text(
+          // Selectable, so the contact details can be copied.
+          SelectableText(
             body,
             style: TextStyle(
               fontSize: 15,
-              color: bodyColor ?? cs.onSurfaceVariant,
+              color: cs.onSurfaceVariant,
               height: 1.5,
             ),
           ),
