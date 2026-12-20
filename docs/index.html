@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flowdo — Focus timer with tasks and breaks</title>
+  <meta name="description" content="A focus timer for iPhone and Android. Run a quick timer, or a list of tasks that each have their own focus and break lengths." />
+  <link rel="icon" type="image/png" href="icon.png" />
+  <style>
+    :root {
+      --bg: #FAF9F7; --card: #FFFFFF; --chip: #F0EEEA; --ink: #1C1917;
+      --muted: #6B6560; --accent: #B45309; --on-accent: #FFFFFF; --soft: #FCE8CB;
+      color-scheme: light dark;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #121110; --card: #1E1C1A; --chip: #2E2B28; --ink: #F5F2EE;
+        --muted: #A8A29A; --accent: #F5A524; --on-accent: #2A1700; --soft: #46300F;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    main { max-width: 960px; margin: 0 auto; padding: 72px 24px 48px; }
+    a { color: var(--accent); }
+    h1, h2 { line-height: 1.15; letter-spacing: -0.02em; margin: 0; }
+
+    .hero { display: flex; flex-direction: column; align-items: center; text-align: center; }
+    .hero img { width: 96px; height: 96px; border-radius: 22px; }
+    h1 { font-size: clamp(2.4rem, 6vw, 3.4rem); margin-top: 20px; }
+    .tagline { font-size: 1.25rem; color: var(--muted); margin: 12px 0 0; max-width: 34ch; }
+    .badges { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 24px; }
+    .badge { background: var(--soft); color: var(--ink); border-radius: 999px; padding: 6px 14px; font-size: 0.9rem; font-weight: 600; }
+
+    /* Wider than the text column, so all six fit side by side on a desktop.
+       Narrower screens scroll through them instead. */
+    .shots {
+      display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory;
+      justify-content: safe center;
+      width: min(1200px, 100vw); margin: 56px 0 0 calc(50% - min(600px, 50vw));
+      padding: 4px 24px 16px;
+    }
+    figure {
+      margin: 0; flex: 0 0 clamp(170px, calc((100% - 80px) / 6), 220px);
+      scroll-snap-align: center; text-align: center;
+    }
+    figure img {
+      width: 100%; height: auto; display: block; border-radius: 28px;
+      border: 1px solid var(--chip);
+      box-shadow: 0 10px 30px rgb(0 0 0 / 0.08);
+    }
+    figcaption { font-size: 0.9rem; color: var(--muted); margin-top: 12px; }
+
+    .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 56px; }
+    .feature { background: var(--card); border-radius: 20px; padding: 22px 24px; }
+    .feature h2 { font-size: 1.05rem; letter-spacing: -0.01em; }
+    .feature p { margin: 6px 0 0; color: var(--muted); font-size: 0.95rem; }
+
+    footer { text-align: center; color: var(--muted); font-size: 0.95rem; margin-top: 64px; }
+    footer p { margin: 6px 0; }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="hero">
+      <img src="icon.png" alt="" width="96" height="96" />
+      <h1>Flowdo</h1>
+      <p class="tagline">A focus timer with custom time blocks and breaks.</p>
+      <div class="badges">
+        <span class="badge">iPhone &amp; Android</span>
+        <span class="badge">No account</span>
+        <span class="badge">Stays on your device</span>
+      </div>
+    </header>
+
+    <section class="shots" aria-label="Screenshots">
+      <figure>
+        <picture>
+          <source srcset="screenshots/dark-focus.webp" media="(prefers-color-scheme: dark)" />
+          <img src="screenshots/light-focus.webp" width="480" height="1044" loading="lazy" alt="Focus on one task at a time" />
+        </picture>
+        <figcaption>Focus on one task at a time</figcaption>
+      </figure>
+      <figure>
+        <picture>
+          <source srcset="screenshots/dark-break.webp" media="(prefers-color-scheme: dark)" />
+          <img src="screenshots/light-break.webp" width="480" height="1044" loading="lazy" alt="Breaks that tell you what is next" />
+        </picture>
+        <figcaption>Breaks that tell you what is next</figcaption>
+      </figure>
+      <figure>
+        <picture>
+          <source srcset="screenshots/dark-tasks.webp" media="(prefers-color-scheme: dark)" />
+          <img src="screenshots/light-tasks.webp" width="480" height="1044" loading="lazy" alt="Build a list with its own timings" />
+        </picture>
+        <figcaption>Build a list with its own timings</figcaption>
+      </figure>
+      <figure>
+        <picture>
+          <source srcset="screenshots/dark-timer.webp" media="(prefers-color-scheme: dark)" />
+          <img src="screenshots/light-timer.webp" width="480" height="1044" loading="lazy" alt="Or just set a timer and go" />
+        </picture>
+        <figcaption>Or just set a timer and go</figcaption>
+      </figure>
+      <figure>
+        <picture>
+          <source srcset="screenshots/dark-home.webp" media="(prefers-color-scheme: dark)" />
+          <img src="screenshots/light-home.webp" width="480" height="1044" loading="lazy" alt="Pick how you want to work" />
+        </picture>
+        <figcaption>Pick how you want to work</figcaption>
+      </figure>
+      <figure>
+        <picture>
+          <source srcset="screenshots/dark-history.webp" media="(prefers-color-scheme: dark)" />
+          <img src="screenshots/light-history.webp" width="480" height="1044" loading="lazy" alt="See what you got done" />
+        </picture>
+        <figcaption>See what you got done</figcaption>
+      </figure>
+    </section>
+
+    <section class="features">
+      <div class="feature">
+        <h2>Quick timer</h2>
+        <p>Pick a focus length, a break length and how many rounds. No setup, no list.</p>
+      </div>
+      <div class="feature">
+        <h2>Tasks &amp; breaks</h2>
+        <p>Give each task its own focus and break time, put them in order, and run the whole list as one session, up to six times over.</p>
+      </div>
+      <div class="feature">
+        <h2>Keeps time when you look away</h2>
+        <p>Lock your phone or switch apps. Flowdo alerts you when each block ends and picks up exactly where the session is when you come back.</p>
+      </div>
+      <div class="feature">
+        <h2>Gentle cues</h2>
+        <p>Soft chimes, a countdown in the last seconds, and haptics at every change. Each can be switched off.</p>
+      </div>
+      <div class="feature">
+        <h2>History and streaks</h2>
+        <p>See the sessions you finished and how much time you really spent focused.</p>
+      </div>
+      <div class="feature">
+        <h2>Private by design</h2>
+        <p>No account, no tracking, no analytics. Everything stays on your phone.</p>
+      </div>
+    </section>
+
+    <footer>
+      <p>Questions or feedback? <a href="https://github.com/Wyrobowa/flowdo/issues">Open an issue on GitHub</a>.</p>
+      <p><a href="privacy-policy.html">Privacy policy</a> · <a href="https://github.com/Wyrobowa/flowdo">Source on GitHub</a></p>
+    </footer>
+  </main>
+</body>
+</html>
