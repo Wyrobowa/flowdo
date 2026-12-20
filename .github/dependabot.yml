@@ -6,6 +6,10 @@ updates:
       interval: "weekly"
     open-pull-requests-limit: 5
     groups:
+      security:
+        applies-to: "security-updates"
+        patterns:
+          - "*"
       # Minor and patch only. Majors deliberately fall outside the group so each
       # arrives as its own reviewable PR — a grouped bump of five packages that
       # happened to include three majors is how flowdo's main went red.
