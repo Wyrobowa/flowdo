@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../extensions.dart';
 import '../widgets/back_to.dart';
+import '../providers/app_version_provider.dart';
 import '../providers/defaults_provider.dart';
 import '../providers/features_provider.dart';
 import '../providers/notifications_provider.dart';
@@ -206,7 +207,10 @@ class SettingsScreen extends ConsumerWidget {
                   const _Divider(height: 1),
                   _InfoRow(label: 'App', value: 'Flowdo'),
                   const _Divider(height: 1),
-                  _InfoRow(label: 'Version', value: '1.0.0'),
+                  _InfoRow(
+                    label: 'Version',
+                    value: ref.watch(appVersionProvider).value ?? '',
+                  ),
                   const _Divider(height: 1),
                   _InfoRow(label: 'Built with', value: 'Flutter'),
                 ],
