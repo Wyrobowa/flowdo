@@ -158,83 +158,20 @@ void main() {
   });
 
   group('RepeatPicker', () {
-    testWidgets('the closed tile announces its count as a button',
+    testWidgets('speaks its count and adjusts without the buttons',
         (tester) async {
-      final handle = tester.ensureSemantics();
-      await tester.pumpWidget(
-        _host(RepeatPicker(initial: 3, max: 12, onChanged: (_) {})),
-      );
-
-      expect(
-        tester.getSemantics(find.bySemanticsLabel('Repeat 3 times')),
-        matchesSemantics(
-          label: 'Repeat 3 times',
-          hint: 'Adjust',
-          isButton: true,
-          hasTapAction: true,
-          hasSelectedState: true,
-          isSelected: false,
-        ),
-      );
-
-      handle.dispose();
-    });
-
-    testWidgets('a count of one is spoken as once, not "1 times"',
-        (tester) async {
-      final handle = tester.ensureSemantics();
-      await tester.pumpWidget(
-        _host(RepeatPicker(initial: 1, max: 12, onChanged: (_) {})),
-      );
-
-      expect(find.bySemanticsLabel('Repeat once'), findsOneWidget);
-
-      handle.dispose();
-    });
-
-    testWidgets('the open wheel reports itself as selected and adjustable',
-        (tester) async {
-      final handle = tester.ensureSemantics();
-      await tester.pumpWidget(
-        _host(RepeatPicker(initial: 3, max: 12, onChanged: (_) {})),
-      );
-
-      await tester.tap(find.bySemanticsLabel('Repeat 3 times'));
-      await tester.pumpAndSettle();
-
-      // The cell is the wheel now: no tap action, because there is nothing to
-      // collapse, and it has to be operable without a swipe gesture. No
-      // excludeSemantics either, or the wheel's values would be swallowed.
-      expect(
-        tester.getSemantics(find.bySemanticsLabel('Repeat 3 times')),
-        matchesSemantics(
-          label: 'Repeat 3 times',
-          hint: 'Swipe up or down to adjust',
-          hasSelectedState: true,
-          isSelected: true,
-          hasIncreaseAction: true,
-          hasDecreaseAction: true,
-        ),
-      );
-
-      handle.dispose();
-    });
-
-    testWidgets('the increase action moves the open wheel', (tester) async {
       final handle = tester.ensureSemantics();
       int? reported;
       await tester.pumpWidget(
-        _host(RepeatPicker(initial: 3, max: 12, onChanged: (v) => reported = v)),
+        _host(RepeatPicker(initial: 1, max: 12, onChanged: (v) => reported = v)),
       );
+      expect(find.bySemanticsLabel('Repeat once'), findsOneWidget);
 
-      await tester.tap(find.bySemanticsLabel('Repeat 3 times'));
-      await tester.pumpAndSettle();
+      tester.semantics.increase(find.semantics.byLabel('Repeat once'));
+      await tester.pump();
 
-      tester.semantics.increase(find.semantics.byLabel('Repeat 3 times'));
-      await tester.pumpAndSettle();
-
-      expect(reported, 4);
-
+      expect(reported, 2);
+      expect(find.bySemanticsLabel('Repeat 2 times'), findsOneWidget);
       handle.dispose();
     });
 
@@ -248,38 +185,27 @@ void main() {
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
       await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-
-      await tester.tap(find.bySemanticsLabel('Repeat 3 times'));
-      await tester.pumpAndSettle();
-
-      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-      await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
-      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-
       handle.dispose();
     });
 
-    testWidgets('survives a large text scale in both states', (tester) async {
+    testWidgets('survives a large text scale at its narrowest',
+        (tester) async {
       await tester.pumpWidget(
         MaterialApp(
           theme: appTheme,
           home: MediaQuery(
             data: const MediaQueryData(textScaler: TextScaler.linear(2.0)),
             child: Scaffold(
-              body: Padding(
-                padding: const EdgeInsets.all(16),
-                child: RepeatPicker(initial: 3, max: 12, onChanged: (_) {}),
+              body: Center(
+                child: SizedBox(
+                  width: 168,
+                  child: RepeatPicker(initial: 12, max: 12, onChanged: (_) {}),
+                ),
               ),
             ),
           ),
         ),
       );
-
-      expect(tester.takeException(), isNull);
-
-      await tester.tap(find.text('3'));
-      await tester.pumpAndSettle();
-
       expect(tester.takeException(), isNull);
     });
   });

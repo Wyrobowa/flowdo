@@ -3,8 +3,21 @@ import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart' as tz;
 import 'package:timezone/data/latest.dart' as tz;
-import '../models/task.dart';
-import '../providers/session_provider.dart';
+
+/// An alert for the moment a phase ends.
+class PhaseAlert {
+  const PhaseAlert({
+    required this.id,
+    required this.title,
+    required this.body,
+    required this.at,
+  });
+
+  final int id;
+  final String title;
+  final String body;
+  final DateTime at;
+}
 
 class NotificationService {
   static final _plugin = FlutterLocalNotificationsPlugin();
@@ -86,85 +99,73 @@ class NotificationService {
     return await android.requestExactAlarmsPermission() ?? false;
   }
 
-  static Future<void> show(String title, String body) async {
+  static const _details = NotificationDetails(
+    android: AndroidNotificationDetails(
+      'flowdo_timer',
+      'Flowdo Timer',
+      importance: Importance.high,
+      priority: Priority.high,
+    ),
+    iOS: DarwinNotificationDetails(),
+    macOS: DarwinNotificationDetails(),
+  );
+
+  /// Shows [alert] now, in place of its scheduled twin.
+  static Future<void> show(PhaseAlert alert) async {
     if (kIsWeb) return;
-    const details = NotificationDetails(
-      android: AndroidNotificationDetails(
-        'flowdo_timer',
-        'Flowdo Timer',
-        importance: Importance.high,
-        priority: Priority.high,
-      ),
-      iOS: DarwinNotificationDetails(),
-      macOS: DarwinNotificationDetails(),
-    );
+    await _plugin.cancel(id: alert.id);
     await _plugin.show(
-      id: 0,
-      title: title,
-      body: body,
-      notificationDetails: details,
+      id: alert.id,
+      title: alert.title,
+      body: alert.body,
+      notificationDetails: _details,
     );
   }
 
-  static Future<void> schedule(
-    String id,
-    String title,
-    String body,
-    DateTime when,
-  ) async {
-    if (kIsWeb) return;
-    const details = NotificationDetails(
-      android: AndroidNotificationDetails(
-        'flowdo_timer',
-        'Flowdo Timer',
-        importance: Importance.high,
-        priority: Priority.high,
-      ),
-      iOS: DarwinNotificationDetails(),
-      macOS: DarwinNotificationDetails(),
-    );
-    final tzWhen = tz.TZDateTime.from(when, tz.local);
-    // Scheduling an exact alarm without the permission throws, so downgrade to
-    // an inexact one instead of losing the alert entirely.
-    final mode = await canScheduleExact()
-        ? AndroidScheduleMode.exactAllowWhileIdle
-        : AndroidScheduleMode.inexactAllowWhileIdle;
-    try {
-      await _plugin.zonedSchedule(
-        id: id.hashCode,
-        title: title,
-        body: body,
-        scheduledDate: tzWhen,
-        notificationDetails: details,
-        androidScheduleMode: mode,
-      );
-    } on PlatformException catch (e) {
-      // The permission can be revoked between the check and the call.
-      debugPrint('Could not schedule notification "$id": ${e.code}');
-    }
-  }
+  static int _generation = 0;
+  static Future<void> _scheduling = Future.value();
 
-  static Future<void> cancel(String id) async {
-    if (kIsWeb) return;
-    await _plugin.cancel(id: id.hashCode);
+  /// Makes [alerts] the only ones pending. Alerts already delivered stay.
+  ///
+  /// Replacements run one after another, and a newer one cuts an older one
+  /// short: a pause landing halfway through a long list must not leave the
+  /// rest of that list behind it.
+  static Future<void> replaceScheduled(List<PhaseAlert> alerts) {
+    if (kIsWeb) return Future.value();
+    final generation = ++_generation;
+    return _scheduling = _scheduling.then((_) async {
+      if (generation != _generation) return;
+      try {
+        await _plugin.cancelAllPendingNotifications();
+        if (alerts.isEmpty) return;
+        // Scheduling an exact alarm without the permission throws, so downgrade
+        // to an inexact one instead of losing the alert entirely.
+        final mode = await canScheduleExact()
+            ? AndroidScheduleMode.exactAllowWhileIdle
+            : AndroidScheduleMode.inexactAllowWhileIdle;
+        for (final alert in alerts) {
+          if (generation != _generation) return;
+          if (!alert.at.isAfter(DateTime.now())) continue;
+          await _plugin.zonedSchedule(
+            id: alert.id,
+            title: alert.title,
+            body: alert.body,
+            scheduledDate: tz.TZDateTime.from(alert.at, tz.local),
+            notificationDetails: _details,
+            androidScheduleMode: mode,
+          );
+        }
+      } on PlatformException catch (e) {
+        // The permission can be revoked between the check and the call.
+        debugPrint('Could not schedule alerts: ${e.code}');
+      }
+    });
   }
 
   static Future<void> cancelAll() async {
     if (kIsWeb) return;
+    _generation++;
+    await _scheduling;
     await _plugin.cancelAll();
-  }
-
-  static Future<void> schedulePhaseEnd(
-    Task? task,
-    SessionPhase phase,
-    DateTime dueAt,
-  ) async {
-    final title = phase == SessionPhase.focus
-        ? 'Focus complete!'
-        : 'Break over!';
-    final body = phase == SessionPhase.focus
-        ? (task?.title.isNotEmpty == true ? task!.title : 'Time for a break.')
-        : 'Time to get back to work';
-    await schedule('phase_end', title, body, dueAt);
   }
 }

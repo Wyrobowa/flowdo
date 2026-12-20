@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../extensions.dart';
+import '../widgets/back_to.dart';
 import '../providers/defaults_provider.dart';
 import '../providers/features_provider.dart';
 import '../providers/notifications_provider.dart';
@@ -27,188 +28,192 @@ class SettingsScreen extends ConsumerWidget {
     // mode picker rather than to the screen the user arrived from.
     final home = ref.watch(homeRouteProvider);
 
-    return Scaffold(
-      appBar: AppBar(
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          tooltip: 'Back',
-          onPressed: () => context.go(home),
+    return BackTo(
+      route: home,
+      child: Scaffold(
+        appBar: AppBar(
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back),
+            tooltip: 'Back',
+            onPressed: () => context.go(home),
+          ),
+          title: const Text('Settings'),
         ),
-        title: const Text('Settings'),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 40),
-        children: [
-          _SectionLabel('Modes'),
-          _Card(
-            child: Column(
-              children: [
-                _ToggleRow(
-                  label: 'Quick timer',
-                  description: 'Simple countdown with no task list.',
-                  value: features.timer,
-                  enabled: !(features.timer && features.enabledCount == 1),
-                  onChanged: (v) =>
-                      ref.read(featuresProvider.notifier).setTimer(v),
-                ),
-                _Divider(),
-                _ToggleRow(
-                  label: 'Tasks & breaks',
-                  description: 'Focus blocks linked to a task list.',
-                  value: features.tasks,
-                  enabled: !(features.tasks && features.enabledCount == 1),
-                  onChanged: (v) =>
-                      ref.read(featuresProvider.notifier).setTasks(v),
-                ),
-              ],
+        body: ListView(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 40),
+          children: [
+            _SectionLabel('Modes'),
+            _Card(
+              child: Column(
+                children: [
+                  _ToggleRow(
+                    label: 'Quick timer',
+                    description: 'Simple countdown with no task list.',
+                    value: features.timer,
+                    enabled: !(features.timer && features.enabledCount == 1),
+                    onChanged: (v) =>
+                        ref.read(featuresProvider.notifier).setTimer(v),
+                  ),
+                  const _Divider(),
+                  _ToggleRow(
+                    label: 'Tasks & breaks',
+                    description: 'Focus blocks linked to a task list.',
+                    value: features.tasks,
+                    enabled: !(features.tasks && features.enabledCount == 1),
+                    onChanged: (v) =>
+                        ref.read(featuresProvider.notifier).setTasks(v),
+                  ),
+                ],
+              ),
             ),
-          ),
-          const SizedBox(height: 28),
-          _SectionLabel('Appearance'),
-          _Card(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _RowLabel('Theme'),
-                const SizedBox(height: 12),
-                SegmentedButton<ThemeMode>(
-                  segments: const [
-                    ButtonSegment(
-                      value: ThemeMode.light,
-                      icon: Icon(Icons.light_mode_outlined),
-                      label: Text('Light'),
-                    ),
-                    ButtonSegment(
-                      value: ThemeMode.dark,
-                      icon: Icon(Icons.dark_mode_outlined),
-                      label: Text('Dark'),
-                    ),
-                    ButtonSegment(
-                      value: ThemeMode.system,
-                      icon: Icon(Icons.brightness_auto_outlined),
-                      label: Text('System'),
-                    ),
-                  ],
-                  selected: {themeMode},
-                  onSelectionChanged: (s) =>
-                      ref.read(themeModeProvider.notifier).set(s.first),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 28),
-          _SectionLabel('Session defaults'),
-          _Card(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _RowLabel('Focus time'),
-                const SizedBox(height: 12),
-                DurationPicker(
-                  initial: Duration(seconds: defaultFocus),
-                  onChanged: (d) {
-                    ref
-                        .read(defaultFocusProvider.notifier)
-                        .set(d.inSeconds.clamp(1, 86399));
-                    // Changing a default here is deliberate, so it outranks
-                    // whatever Quick timer last ran.
-                    ref.read(lastFocusProvider.notifier).clear();
-                  },
-                ),
-                const SizedBox(height: 20),
-                _RowLabel('Break after'),
-                const SizedBox(height: 12),
-                DurationPicker(
-                  initial: Duration(seconds: defaultBreak),
-                  onChanged: (d) {
-                    ref
-                        .read(defaultBreakProvider.notifier)
-                        .set(d.inSeconds.clamp(0, 86399));
-                    ref.read(lastBreakProvider.notifier).clear();
-                  },
-                ),
-                const SizedBox(height: 20),
-                _RowLabel('Countdown warning'),
-                const SizedBox(height: 12),
-                Row(
-                  children: [3, 5, 7, 10].map((secs) {
-                    final selected = countdownSeconds == secs;
-                    return Padding(
-                      padding: const EdgeInsets.only(right: 8),
-                      child: ChoiceChip(
-                        label: Text('${secs}s'),
-                        selected: selected,
-                        onSelected: (_) => ref
-                            .read(countdownSecondsProvider.notifier)
-                            .set(secs.clamp(3, 10)),
+            const SizedBox(height: 28),
+            _SectionLabel('Appearance'),
+            _Card(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _RowLabel('Theme'),
+                  const SizedBox(height: 12),
+                  SegmentedButton<ThemeMode>(
+                    segments: const [
+                      ButtonSegment(
+                        value: ThemeMode.light,
+                        icon: Icon(Icons.light_mode_outlined),
+                        label: Text('Light'),
                       ),
-                    );
-                  }).toList(),
-                ),
-              ],
+                      ButtonSegment(
+                        value: ThemeMode.dark,
+                        icon: Icon(Icons.dark_mode_outlined),
+                        label: Text('Dark'),
+                      ),
+                      ButtonSegment(
+                        value: ThemeMode.system,
+                        icon: Icon(Icons.brightness_auto_outlined),
+                        label: Text('System'),
+                      ),
+                    ],
+                    selected: {themeMode},
+                    onSelectionChanged: (s) =>
+                        ref.read(themeModeProvider.notifier).set(s.first),
+                  ),
+                ],
+              ),
             ),
-          ),
-          const SizedBox(height: 28),
-          _SectionLabel('Sound & notifications'),
-          _Card(
-            child: Column(
-              children: [
-                _ToggleRow(
-                  label: 'Sounds',
-                  description: 'Play a chime when focus or break ends.',
-                  value: soundsEnabled,
-                  onChanged: (val) =>
-                      ref.read(soundsEnabledProvider.notifier).set(val),
-                ),
-                _Divider(),
-                _ToggleRow(
-              label: 'Enable notifications',
-              description: 'Get alerted when focus or break time ends.',
-              value: notifEnabled,
-              onChanged: (val) async {
-                if (val) {
-                  final granted = await NotificationService.requestPermission();
-                  if (!granted && context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text(
-                          'Notifications are blocked — enable them in System Settings.',
+            const SizedBox(height: 28),
+            _SectionLabel('Session defaults'),
+            _Card(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _RowLabel('Focus time'),
+                  const SizedBox(height: 12),
+                  DurationPicker(
+                    initial: Duration(seconds: defaultFocus),
+                    onChanged: (d) {
+                      ref
+                          .read(defaultFocusProvider.notifier)
+                          .set(d.inSeconds.clamp(1, 86399));
+                      // Changing a default here is deliberate, so it outranks
+                      // whatever Quick timer last ran.
+                      ref.read(lastFocusProvider.notifier).clear();
+                    },
+                  ),
+                  const SizedBox(height: 20),
+                  _RowLabel('Break after'),
+                  const SizedBox(height: 12),
+                  DurationPicker(
+                    initial: Duration(seconds: defaultBreak),
+                    onChanged: (d) {
+                      ref
+                          .read(defaultBreakProvider.notifier)
+                          .set(d.inSeconds.clamp(0, 86399));
+                      ref.read(lastBreakProvider.notifier).clear();
+                    },
+                  ),
+                  const SizedBox(height: 20),
+                  _RowLabel('Countdown warning'),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [3, 5, 7, 10].map((secs) {
+                      final selected = countdownSeconds == secs;
+                      return Padding(
+                        padding: const EdgeInsets.only(right: 8),
+                        child: ChoiceChip(
+                          label: Text('${secs}s'),
+                          selected: selected,
+                          onSelected: (_) => ref
+                              .read(countdownSecondsProvider.notifier)
+                              .set(secs.clamp(3, 10)),
                         ),
-                      ),
-                    );
+                      );
+                    }).toList(),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 28),
+            _SectionLabel('Sound & notifications'),
+            _Card(
+              child: Column(
+                children: [
+                  _ToggleRow(
+                    label: 'Sounds',
+                    description: 'Play a chime when focus or break ends.',
+                    value: soundsEnabled,
+                    onChanged: (val) =>
+                        ref.read(soundsEnabledProvider.notifier).set(val),
+                  ),
+                  const _Divider(),
+                  _ToggleRow(
+                label: 'Enable notifications',
+                description: 'Get alerted when focus or break time ends.',
+                value: notifEnabled,
+                onChanged: (val) async {
+                  if (val) {
+                    final granted = await NotificationService.requestPermission();
+                    if (!granted && context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text(
+                            'Notifications are blocked — enable them in System Settings.',
+                          ),
+                        ),
+                      );
+                    }
                   }
-                }
-                ref.read(notificationsEnabledProvider.notifier).set(val);
-              },
-                ),
-                _ExactAlarmRow(visible: notifEnabled),
-              ],
+                  ref.read(notificationsEnabledProvider.notifier).set(val);
+                },
+                  ),
+                  _ExactAlarmRow(visible: notifEnabled),
+                ],
+              ),
             ),
-          ),
-          const SizedBox(height: 28),
-          _SectionLabel('About'),
-          _Card(
-            child: Column(
-              children: [
-                _NavRow(
-                  label: 'Session history',
-                  onTap: () => context.go('/history'),
-                ),
-                _Divider(),
-                _NavRow(
-                  label: 'Privacy policy',
-                  onTap: () => context.go('/privacy'),
-                ),
-                _Divider(),
-                _InfoRow(label: 'App', value: 'Flowdo'),
-                _Divider(),
-                _InfoRow(label: 'Version', value: '1.0.0'),
-                _Divider(),
-                _InfoRow(label: 'Built with', value: 'Flutter'),
-              ],
+            const SizedBox(height: 28),
+            _SectionLabel('About'),
+            _Card(
+              verticalPadding: 8,
+              child: Column(
+                children: [
+                  _NavRow(
+                    label: 'Session history',
+                    onTap: () => context.go('/history'),
+                  ),
+                  const _Divider(height: 1),
+                  _NavRow(
+                    label: 'Privacy policy',
+                    onTap: () => context.go('/privacy'),
+                  ),
+                  const _Divider(height: 1),
+                  _InfoRow(label: 'App', value: 'Flowdo'),
+                  const _Divider(height: 1),
+                  _InfoRow(label: 'Version', value: '1.0.0'),
+                  const _Divider(height: 1),
+                  _InfoRow(label: 'Built with', value: 'Flutter'),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -229,20 +234,21 @@ class _SectionLabel extends StatelessWidget {
             fontSize: 11,
             fontWeight: FontWeight.w700,
             letterSpacing: 1.0,
-            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.4),
+            color: context.mutedText,
           ),
         ),
       );
 }
 
 class _Card extends StatelessWidget {
-  const _Card({required this.child});
+  const _Card({required this.child, this.verticalPadding = 20});
   final Widget child;
+  final double verticalPadding;
 
   @override
   Widget build(BuildContext context) => Container(
         width: double.infinity,
-        padding: const EdgeInsets.all(20),
+        padding: EdgeInsets.symmetric(horizontal: 20, vertical: verticalPadding),
         decoration: BoxDecoration(
           color: context.cardSurface,
           borderRadius: BorderRadius.circular(20),
@@ -261,10 +267,13 @@ class _RowLabel extends StatelessWidget {
         style: TextStyle(
           fontSize: 14,
           fontWeight: FontWeight.w600,
-          color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.55),
+          color: context.mutedText,
         ),
       );
 }
+
+/// Tall enough to be a tap target, for the rows that are one.
+const _rowHeight = 48.0;
 
 class _InfoRow extends StatelessWidget {
   const _InfoRow({required this.label, required this.value});
@@ -274,8 +283,8 @@ class _InfoRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
+    return SizedBox(
+      height: _rowHeight,
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
@@ -291,7 +300,7 @@ class _InfoRow extends StatelessWidget {
             value,
             style: TextStyle(
               fontSize: 15,
-              color: cs.onSurface.withValues(alpha: 0.5),
+              color: context.mutedText,
             ),
           ),
         ],
@@ -301,9 +310,12 @@ class _InfoRow extends StatelessWidget {
 }
 
 class _Divider extends StatelessWidget {
+  const _Divider({this.height = 20});
+  final double height;
+
   @override
   Widget build(BuildContext context) => Divider(
-        height: 20,
+        height: height,
         color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.08),
       );
 }
@@ -325,7 +337,6 @@ class _ToggleRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
     return MergeSemantics(
       child: Row(
       children: [
@@ -345,7 +356,7 @@ class _ToggleRow extends StatelessWidget {
                 description,
                 style: TextStyle(
                   fontSize: 13,
-                  color: cs.onSurface.withValues(alpha: 0.5),
+                  color: context.mutedText,
                   height: 1.4,
                 ),
               ),
@@ -380,8 +391,8 @@ class _NavRow extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(8),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4),
+      child: SizedBox(
+        height: _rowHeight,
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
@@ -395,7 +406,7 @@ class _NavRow extends StatelessWidget {
             ),
             Icon(
               Icons.chevron_right,
-              color: cs.onSurface.withValues(alpha: 0.4),
+              color: context.mutedText,
             ),
           ],
         ),
@@ -446,10 +457,9 @@ class _ExactAlarmRowState extends State<_ExactAlarmRow>
   @override
   Widget build(BuildContext context) {
     if (_granted || !widget.visible) return const SizedBox.shrink();
-    final cs = Theme.of(context).colorScheme;
     return Column(
       children: [
-        _Divider(),
+        const _Divider(),
         Row(
           children: [
             Expanded(
@@ -466,7 +476,7 @@ class _ExactAlarmRowState extends State<_ExactAlarmRow>
                     'to be told the moment your timer ends.',
                     style: TextStyle(
                       fontSize: 13,
-                      color: cs.onSurface.withValues(alpha: 0.5),
+                      color: context.mutedText,
                       height: 1.4,
                     ),
                   ),

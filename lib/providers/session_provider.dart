@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
@@ -23,6 +24,9 @@ class SessionState {
   final int cycleSize; // 0 = no looping; N = N tasks per cycle
   final String origin; // route to return to when session ends
 
+  /// Focus time actually spent so far, in finished or skipped focus phases.
+  final int focusedSeconds;
+
   const SessionState({
     required this.tasks,
     required this.currentIndex,
@@ -31,6 +35,7 @@ class SessionState {
     required this.isRunning,
     this.cycleSize = 0,
     this.origin = '/',
+    this.focusedSeconds = 0,
   });
 
   Task? get currentTask =>
@@ -62,6 +67,7 @@ class SessionState {
     SessionPhase? phase,
     int? secondsRemaining,
     bool? isRunning,
+    int? focusedSeconds,
   }) =>
       SessionState(
         tasks: tasks,
@@ -71,160 +77,266 @@ class SessionState {
         isRunning: isRunning ?? this.isRunning,
         cycleSize: cycleSize,
         origin: origin,
+        focusedSeconds: focusedSeconds ?? this.focusedSeconds,
       );
 }
 
 const _kSession = 'persisted_session';
 
+/// How long after a phase ends the app still announces it itself. Past this the
+/// process was asleep, and the alert scheduled with the OS has already fired.
+const _onTime = Duration(seconds: 2);
+
+/// iOS keeps at most 64 pending notifications per app and drops the rest.
+const _maxScheduledAlerts = 60;
+
+/// Where the engine reads the time. Tests override it to move the clock.
+final clockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
+
 class SessionNotifier extends StateNotifier<SessionState?> {
   SessionNotifier(this._ref) : super(null) {
-    SchedulerBinding.instance.addPostFrameCallback((_) {
-      _restoreIfNeeded();
+    // Also corrects the schedule when the stored setting loads after a session
+    // has already started.
+    _ref.listen(notificationsEnabledProvider, (_, _) => _scheduleAlerts());
+    SchedulerBinding.instance.addPostFrameCallback((_) async {
+      try {
+        await _restoreIfNeeded();
+      } catch (e) {
+        // An unreadable save must not keep the app on the splash screen.
+        debugPrint('Could not restore the session: $e');
+        await _clearPersisted();
+      } finally {
+        _restored.complete();
+      }
     });
   }
 
   final Ref _ref;
+  final _restored = Completer<void>();
   Timer? _timer;
+
+  /// When the current phase ends. Null while paused and once the session is
+  /// over, when [SessionState.secondsRemaining] is all there is to know.
+  DateTime? _endsAt;
+
+  /// Completes once a saved session, if there was one, is back in [state].
+  Future<void> get restored => _restored.future;
+
+  DateTime _now() => _ref.read(clockProvider)();
 
   /// [cycleSize] — how many tasks form one cycle. 0 means no looping.
   /// [origin] — the route to navigate back to when the session ends.
   void start(List<Task> tasks, {int cycleSize = 0, String origin = '/'}) {
-    _timer?.cancel();
     if (tasks.isEmpty) return;
-    final first = tasks.first;
-    state = SessionState(
+    _run(SessionState(
       tasks: tasks,
       currentIndex: 0,
       phase: SessionPhase.focus,
-      secondsRemaining: first.focusSeconds,
+      secondsRemaining: tasks.first.focusSeconds,
       isRunning: true,
       cycleSize: cycleSize,
       origin: origin,
-    );
-    _persist();
-    _startTicking();
+    ));
   }
 
   void togglePause() {
+    // Settle any phase that ended since the last tick before freezing it.
+    sync();
     final s = state;
     if (s == null || s.phase == SessionPhase.done) return;
     if (s.isRunning) {
       _timer?.cancel();
-      NotificationService.cancel('phase_end');
+      _endsAt = null;
+      state = s.copyWith(isRunning: false);
+      _scheduleAlerts();
+      _persist();
     } else {
-      _startTicking();
+      _run(s.copyWith(isRunning: true));
     }
-    state = s.copyWith(isRunning: !s.isRunning);
-    _persist();
   }
 
   void skip() {
+    // Back from the background, the phase on screen may be long over.
+    sync();
     final s = state;
     if (s == null || s.phase == SessionPhase.done) return;
-    _timer?.cancel();
-    NotificationService.cancel('phase_end');
-    _advance(s);
+    final spent = s.phase == SessionPhase.focus
+        ? s.totalSeconds - s.secondsRemaining
+        : 0;
+    _notify(s);
+    final next = _following(s, spent);
+    if (next.phase == SessionPhase.done) {
+      _finish(next, _now());
+    } else {
+      _run(next);
+    }
   }
 
   void stop() {
     _timer?.cancel();
+    _endsAt = null;
     NotificationService.cancelAll();
     _clearPersisted();
     state = null;
   }
 
+  /// Runs [s] from now, its phase ending [SessionState.secondsRemaining] away.
+  void _run(SessionState s) {
+    _endsAt = _now().add(Duration(seconds: s.secondsRemaining));
+    state = s;
+    _scheduleAlerts();
+    _persist();
+    _startTicking();
+  }
+
   void _startTicking() {
     _timer?.cancel();
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) => sync());
+  }
+
+  /// Brings the session in line with the clock, through as many phases as have
+  /// ended since the last call. The OS suspends the app in the background, so
+  /// that can be a whole session's worth.
+  void sync() {
     final s = state;
-    final startedAt = DateTime.now();
-    final initialRemaining = s?.secondsRemaining ?? 0;
+    final endsAt = _endsAt;
+    if (s == null || endsAt == null || !s.isRunning) return;
 
-    // Schedule a notification for when the current phase ends
-    if (s != null) {
-      final dueAt = startedAt.add(Duration(seconds: initialRemaining));
-      NotificationService.schedulePhaseEnd(s.currentTask, s.phase, dueAt);
+    final left = endsAt.difference(_now());
+    if (left <= Duration.zero) {
+      _catchUp(s, endsAt);
+      return;
     }
+    final remaining = (left.inMilliseconds / 1000).ceil();
+    if (remaining == s.secondsRemaining) return;
+    state = s.copyWith(secondsRemaining: remaining);
+    if (remaining <= _ref.read(countdownSecondsProvider)) {
+      _sound(SoundService.tick);
+    }
+  }
 
-    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
-      final s = state;
-      if (s == null || !s.isRunning) return;
-      final elapsed = DateTime.now().difference(startedAt).inSeconds;
-      final remaining = (initialRemaining - elapsed).clamp(0, initialRemaining);
-      if (remaining <= 0) {
-        _timer?.cancel();
+  void _catchUp(SessionState from, DateTime endedAt) {
+    final now = _now();
+    var s = from;
+    var endsAt = endedAt;
+    while (!endsAt.isAfter(now)) {
+      if (now.difference(endsAt) <= _onTime) {
         _playTransitionSound(s);
-        _advance(s);
-      } else {
-        state = s.copyWith(secondsRemaining: remaining);
-        _persist();
-        if (remaining <= _ref.read(countdownSecondsProvider)) _sound(SoundService.tick);
+        _notify(s);
       }
-    });
-  }
-
-  void _playTransitionSound(SessionState s) {
-    final isLastTask = s.currentIndex + 1 >= s.tasks.length;
-    final focusNoBreak = s.phase == SessionPhase.focus &&
-        (s.currentTask?.breakSeconds ?? 0) == 0;
-    if (isLastTask && (s.phase == SessionPhase.breakTime || focusNoBreak)) {
-      _sound(SoundService.sessionComplete);
-    } else if (s.phase == SessionPhase.focus) {
-      _sound(SoundService.focusEnd);
-    } else {
-      _sound(SoundService.breakEnd);
+      s = _following(s, s.phase == SessionPhase.focus ? s.totalSeconds : 0);
+      if (s.phase == SessionPhase.done) {
+        _finish(s, endsAt);
+        return;
+      }
+      endsAt = endsAt.add(Duration(seconds: s.secondsRemaining));
     }
+    _endsAt = endsAt;
+    state = s.copyWith(
+      secondsRemaining: (endsAt.difference(now).inMilliseconds / 1000).ceil(),
+    );
+    _persist();
+    // The alerts ahead are already with the OS, unless there were too many to
+    // hand over at once.
+    if (_phasesLeft(s) >= _maxScheduledAlerts) _scheduleAlerts();
   }
 
-  void _advance(SessionState s) {
-    NotificationService.cancel('phase_end');
-    if (s.phase == SessionPhase.focus) {
-      final breakSecs = s.currentTask?.breakSeconds ?? 0;
-      _notify(
-        '${s.currentTask?.title ?? "Task"} done!',
-        breakSecs > 0 ? 'Time for a break.' : 'Moving to next task.',
+  /// The start of the phase after [s], with [focused] seconds banked.
+  SessionState _following(SessionState s, int focused) {
+    final banked = s.focusedSeconds + focused;
+    final breakSecs = s.currentTask?.breakSeconds ?? 0;
+    if (s.phase == SessionPhase.focus && breakSecs > 0) {
+      return s.copyWith(
+        phase: SessionPhase.breakTime,
+        secondsRemaining: breakSecs,
+        isRunning: true,
+        focusedSeconds: banked,
       );
-      if (breakSecs > 0) {
-        state = s.copyWith(
-          phase: SessionPhase.breakTime,
-          secondsRemaining: breakSecs,
-          isRunning: true,
-        );
-        _startTicking();
-      } else {
-        _nextTask(s);
-      }
-    } else {
-      _notify('Break over!', 'Back to work!');
-      _nextTask(s);
     }
-  }
-
-  void _nextTask(SessionState s) {
     final nextIndex = s.currentIndex + 1;
     if (nextIndex >= s.tasks.length) {
-      state = s.copyWith(
+      return s.copyWith(
         phase: SessionPhase.done,
         secondsRemaining: 0,
         isRunning: false,
+        focusedSeconds: banked,
       );
-      _notify('Session complete!', 'All done. Great work!');
-      _ref.read(statsProvider.notifier).recordSession(s);
-      _clearPersisted();
-    } else {
-      final next = s.tasks[nextIndex];
-      state = s.copyWith(
-        currentIndex: nextIndex,
-        phase: SessionPhase.focus,
-        secondsRemaining: next.focusSeconds,
-        isRunning: true,
-      );
-      _startTicking();
     }
+    return s.copyWith(
+      currentIndex: nextIndex,
+      phase: SessionPhase.focus,
+      secondsRemaining: s.tasks[nextIndex].focusSeconds,
+      isRunning: true,
+      focusedSeconds: banked,
+    );
   }
 
-  void _notify(String title, String body) {
+  void _finish(SessionState done, DateTime completedAt) {
+    _timer?.cancel();
+    _endsAt = null;
+    state = done;
+    _scheduleAlerts();
+    _ref.read(statsProvider.notifier).recordSession(done, completedAt);
+    _clearPersisted();
+  }
+
+  void _playTransitionSound(SessionState s) {
+    final next = _following(s, 0).phase;
+    _sound(switch (next) {
+      SessionPhase.done => SoundService.sessionComplete,
+      SessionPhase.breakTime => SoundService.focusEnd,
+      SessionPhase.focus => s.phase == SessionPhase.focus
+          ? SoundService.focusEnd
+          : SoundService.breakEnd,
+    });
+  }
+
+  int _phasesLeft(SessionState s) => (s.tasks.length - s.currentIndex) * 2;
+
+  /// What to say when the phase [s] is in comes to an end. The id is the
+  /// phase's place in the session, so showing an alert replaces its scheduled
+  /// twin instead of doubling it.
+  PhaseAlert _alertFor(SessionState s, DateTime at) {
+    final isFocus = s.phase == SessionPhase.focus;
+    final (title, body) = switch (_following(s, 0).phase) {
+      SessionPhase.done => ('Session complete!', 'All done. Great work!'),
+      SessionPhase.breakTime => (
+          '${s.currentTask?.title ?? 'Task'} done!',
+          'Time for a break.',
+        ),
+      SessionPhase.focus => isFocus
+          ? ('${s.currentTask?.title ?? 'Task'} done!', 'Moving to next task.')
+          : ('Break over!', 'Back to work!'),
+    };
+    return PhaseAlert(
+      id: s.currentIndex * 2 + (isFocus ? 1 : 2),
+      title: title,
+      body: body,
+      at: at,
+    );
+  }
+
+  /// Hands the OS an alert for every phase still ahead, so they arrive with the
+  /// app suspended. Clears them instead when nothing is running or
+  /// notifications are off.
+  void _scheduleAlerts() {
+    var s = state;
+    var endsAt = _endsAt;
+    final alerts = <PhaseAlert>[];
+    if (s != null && endsAt != null && _ref.read(notificationsEnabledProvider)) {
+      while (s!.phase != SessionPhase.done &&
+          alerts.length < _maxScheduledAlerts) {
+        alerts.add(_alertFor(s, endsAt!));
+        s = _following(s, 0);
+        endsAt = endsAt.add(Duration(seconds: s.secondsRemaining));
+      }
+    }
+    NotificationService.replaceScheduled(alerts);
+  }
+
+  void _notify(SessionState ended) {
     if (_ref.read(notificationsEnabledProvider)) {
-      NotificationService.show(title, body);
+      NotificationService.show(_alertFor(ended, _now()));
     }
   }
 
@@ -232,11 +344,12 @@ class SessionNotifier extends StateNotifier<SessionState?> {
     if (_ref.read(soundsEnabledProvider)) fn();
   }
 
+  /// Saved when something changes rather than on every tick: the end time says
+  /// where the countdown is at any later moment.
   Future<void> _persist() async {
     final s = state;
     if (s == null) return;
-    final prefs = await SharedPreferences.getInstance();
-    final data = {
+    final data = jsonEncode({
       'tasks': s.tasks.map((t) => t.toJson()).toList(),
       'currentIndex': s.currentIndex,
       'phase': s.phase.name,
@@ -244,9 +357,13 @@ class SessionNotifier extends StateNotifier<SessionState?> {
       'isRunning': s.isRunning,
       'cycleSize': s.cycleSize,
       'origin': s.origin,
-      'savedAt': DateTime.now().toIso8601String(),
-    };
-    await prefs.setString(_kSession, jsonEncode(data));
+      'focusedSeconds': s.focusedSeconds,
+      'savedAt': _now().toIso8601String(),
+      // UTC, so a time zone change cannot shift it.
+      'endsAt': _endsAt?.toUtc().toIso8601String(),
+    });
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_kSession, data);
   }
 
   Future<void> _clearPersisted() async {
@@ -257,46 +374,45 @@ class SessionNotifier extends StateNotifier<SessionState?> {
   Future<void> _restoreIfNeeded() async {
     final prefs = await SharedPreferences.getInstance();
     final raw = prefs.getString(_kSession);
-    if (raw == null) return;
+    // A session started in the meantime outranks the saved one.
+    if (raw == null || !mounted || state != null) return;
 
     final data = jsonDecode(raw) as Map<String, dynamic>;
-    final wasRunning = data['isRunning'] as bool? ?? false;
-    if (!wasRunning) return;
-
     final savedAt = DateTime.tryParse(data['savedAt'] as String? ?? '');
-    if (savedAt == null) return;
-
-    final elapsed = DateTime.now().difference(savedAt).inSeconds;
-    if (elapsed > 86400) {
-      // More than 24h ago — discard
+    final tasks = (data['tasks'] as List)
+        .map((e) => Task.fromJson(e as Map<String, dynamic>))
+        .toList();
+    final index = data['currentIndex'] as int? ?? 0;
+    if (savedAt == null ||
+        index >= tasks.length ||
+        _now().difference(savedAt) > const Duration(hours: 24)) {
       await _clearPersisted();
       return;
     }
 
-    final tasks = (data['tasks'] as List)
-        .map((e) => Task.fromJson(e as Map<String, dynamic>))
-        .toList();
-
-    final phaseName = data['phase'] as String? ?? 'focus';
-    final phase = SessionPhase.values.firstWhere(
-      (p) => p.name == phaseName,
-      orElse: () => SessionPhase.focus,
-    );
-
-    final savedRemaining = data['secondsRemaining'] as int? ?? 0;
-    final adjustedRemaining = (savedRemaining - elapsed).clamp(0, savedRemaining);
-
+    final remaining = data['secondsRemaining'] as int? ?? 0;
+    final isRunning = data['isRunning'] as bool? ?? false;
     state = SessionState(
       tasks: tasks,
-      currentIndex: data['currentIndex'] as int? ?? 0,
-      phase: phase,
-      secondsRemaining: adjustedRemaining,
-      isRunning: true,
+      currentIndex: index,
+      phase: SessionPhase.values.firstWhere(
+        (p) => p.name == data['phase'],
+        orElse: () => SessionPhase.focus,
+      ),
+      secondsRemaining: remaining,
+      isRunning: isRunning,
       cycleSize: data['cycleSize'] as int? ?? 0,
       origin: data['origin'] as String? ?? '/',
+      focusedSeconds: data['focusedSeconds'] as int? ?? 0,
     );
+    if (!isRunning) return;
 
+    // Saves from before endsAt was stored carry only the time of the save.
+    _endsAt = DateTime.tryParse(data['endsAt'] as String? ?? '') ??
+        savedAt.add(Duration(seconds: remaining));
     _startTicking();
+    sync();
+    _scheduleAlerts();
   }
 
   @override

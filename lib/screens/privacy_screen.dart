@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import '../widgets/back_to.dart';
 
 class PrivacyScreen extends StatelessWidget {
   const PrivacyScreen({super.key});
@@ -8,38 +9,41 @@ class PrivacyScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
 
-    return Scaffold(
-      appBar: AppBar(
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          tooltip: 'Back',
-          onPressed: () => context.go('/settings'),
+    return BackTo(
+      route: '/settings',
+      child: Scaffold(
+        appBar: AppBar(
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back),
+            tooltip: 'Back',
+            onPressed: () => context.go('/settings'),
+          ),
+          title: const Text('Privacy policy'),
         ),
-        title: const Text('Privacy policy'),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(24, 16, 24, 40),
-        children: [
-          _Section(
-            title: 'Data storage',
-            body:
-                'All data stays on your device. Nothing is sent to any server or third party.',
-          ),
-          _Section(
-            title: 'Notifications',
-            body:
-                'Notifications are used only to alert you when timers end. No notification data is collected or shared.',
-          ),
-          _Section(
-            title: 'Analytics',
-            body: 'None — no tracking, no analytics, no crash reporting.',
-          ),
-          _Section(
-            title: 'Contact',
-            body: 'Questions or concerns? Reach out at support@flowdo.app',
-            bodyColor: cs.primary,
-          ),
-        ],
+        body: ListView(
+          padding: const EdgeInsets.fromLTRB(24, 16, 24, 40),
+          children: [
+            _Section(
+              title: 'Data storage',
+              body:
+                  'All data stays on your device. Nothing is sent to any server or third party.',
+            ),
+            _Section(
+              title: 'Notifications',
+              body:
+                  'Notifications are used only to alert you when timers end. No notification data is collected or shared.',
+            ),
+            _Section(
+              title: 'Analytics',
+              body: 'None — no tracking, no analytics, no crash reporting.',
+            ),
+            _Section(
+              title: 'Contact',
+              body: 'Questions or concerns? Reach out at support@flowdo.app',
+              bodyColor: cs.primary,
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -76,7 +80,7 @@ class _Section extends StatelessWidget {
             body,
             style: TextStyle(
               fontSize: 15,
-              color: bodyColor ?? cs.onSurface.withValues(alpha: 0.7),
+              color: bodyColor ?? cs.onSurfaceVariant,
               height: 1.5,
             ),
           ),

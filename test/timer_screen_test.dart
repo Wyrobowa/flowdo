@@ -74,23 +74,15 @@ void main() {
     expect(tester.getSize(find.byType(RepeatPicker)).height, 48);
   });
 
-  testWidgets('the repeat tile opens in place, pushing the rest down by 60',
-      (tester) async {
+  testWidgets('changing the repeat count moves nothing', (tester) async {
     await pumpScreen(tester);
+    final before = tester.getTopLeft(find.byType(FilledButton)).dy;
 
-    final startButtonBefore = tester.getTopLeft(find.byType(FilledButton)).dy;
-
-    await tester.tap(find.text('1'));
+    await tester.tap(find.bySemanticsLabel('Repeat more times'));
     await tester.pumpAndSettle();
 
-    // The tile became the wheel: one section, grown by the same 60 a duration
-    // unit grows by, with no second row underneath it.
-    expect(tester.getSize(find.byType(RepeatPicker)).height, 108);
-    expect(find.byType(ListWheelScrollView), findsOneWidget);
-    expect(
-      tester.getTopLeft(find.byType(FilledButton)).dy - startButtonBefore,
-      60,
-    );
+    expect(find.text('×2'), findsOneWidget);
+    expect(tester.getTopLeft(find.byType(FilledButton)).dy, before);
   });
 
   testWidgets('opening a picker grows it in place, pushing the rest down by 60',
@@ -173,9 +165,9 @@ void main() {
 
       // Three repeats: no default can supply that, so seeing it again on the
       // way back can only have come from the run.
-      await tester.tap(find.text('1'));
-      await tester.pumpAndSettle();
-      await tester.drag(find.byType(ListWheelScrollView), const Offset(0, -72));
+      await tester.tap(find.bySemanticsLabel('Repeat more times'));
+      await tester.pump();
+      await tester.tap(find.bySemanticsLabel('Repeat more times'));
       await tester.pumpAndSettle();
 
       await tester.tap(find.text('Start timer'));

@@ -71,16 +71,12 @@ void main() {
     return (container, router);
   }
 
-  /// Moves the repeat picker to [count] the way a finger does: open the tile
-  /// by its glyph, then scroll the wheel up by a row per step.
+  /// Taps the repeat stepper up from one to [count].
   Future<void> repeat(WidgetTester tester, int count) async {
-    await tester.tap(find.text('×'));
-    await tester.pumpAndSettle();
-
-    await tester.drag(
-      find.byType(ListWheelScrollView),
-      Offset(0, -36.0 * (count - 1)),
-    );
+    for (var i = 1; i < count; i++) {
+      await tester.tap(find.bySemanticsLabel('Repeat more times'));
+      await tester.pump();
+    }
     await tester.pumpAndSettle();
   }
 

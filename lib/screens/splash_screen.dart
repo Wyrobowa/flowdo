@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../providers/features_provider.dart';
+import '../providers/session_provider.dart';
 import '../services/notification_service.dart';
 import '../services/sound_service.dart';
 
@@ -32,6 +33,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
     await Future.wait([
       NotificationService.init(),
       SoundService.init(),
+      ref.read(sessionProvider.notifier).restored,
     ]);
     if (!mounted) return;
 
@@ -39,6 +41,11 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
     final onboardingDone = prefs.getBool('onboarding_done') == true;
 
     if (mounted) {
+      // A session that outlived the app is what the user came back for.
+      if (onboardingDone && ref.read(sessionProvider) != null) {
+        context.go('/session');
+        return;
+      }
       context.go(onboardingDone ? ref.read(homeRouteProvider) : '/onboarding');
     }
   }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../extensions.dart';
 import '../models/task.dart';
 import '../providers/defaults_provider.dart';
 import '../providers/tasks_provider.dart';
@@ -78,7 +79,10 @@ class _AddTaskSheetState extends ConsumerState<AddTaskSheet> {
       mainAxisSize: MainAxisSize.min,
       children: [
         const _SheetHandle(),
-        SingleChildScrollView(
+        // Flexible, so a short screen with the keyboard up scrolls instead of
+        // overflowing.
+        Flexible(
+          child: SingleChildScrollView(
           padding: EdgeInsets.fromLTRB(
             24,
             12,
@@ -93,7 +97,7 @@ class _AddTaskSheetState extends ConsumerState<AddTaskSheet> {
                 children: [
                   Text(
                     widget.task == null ? 'New task' : 'Edit task',
-                    style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
+                    style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, letterSpacing: -0.3),
                   ),
                   if (widget.task != null) ...[
                     const Spacer(),
@@ -121,6 +125,7 @@ class _AddTaskSheetState extends ConsumerState<AddTaskSheet> {
                 controller: _notesCtrl,
                 autofocus: false,
                 textCapitalization: TextCapitalization.sentences,
+                minLines: 1,
                 maxLines: 3,
                 decoration: const InputDecoration(hintText: 'Add a note (optional)'),
               ),
@@ -146,6 +151,7 @@ class _AddTaskSheetState extends ConsumerState<AddTaskSheet> {
               ),
             ],
           ),
+        ),
         ),
       ],
     );
@@ -181,8 +187,7 @@ class _SectionLabel extends StatelessWidget {
         style: TextStyle(
           fontSize: 13,
           fontWeight: FontWeight.w600,
-          color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.5),
-          letterSpacing: 0.5,
+          color: context.mutedText,
         ),
       );
 }

@@ -13,6 +13,7 @@ class TasksNotifier extends StateNotifier<List<Task>> {
 
   Future<void> _load() async {
     final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
     final raw = prefs.getString(_key);
     if (raw != null) {
       state = (jsonDecode(raw) as List)

@@ -48,7 +48,7 @@ class ModeSelectScreen extends ConsumerWidget {
                           'How do you want to work today?',
                           style: TextStyle(
                             fontSize: 15,
-                            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.45),
+                            color: context.mutedText,
                           ),
                         ),
                       ],
@@ -123,11 +123,11 @@ class _StatsRow extends StatelessWidget {
           icon: Icons.check_circle_outline,
           label: '${stats.totalSessions} session${stats.totalSessions == 1 ? '' : 's'}',
         ),
-        if (stats.currentStreak > 1) ...[
+        if (stats.liveStreak > 1) ...[
           const SizedBox(width: 14),
           _StatBadge(
             icon: Icons.local_fire_department_outlined,
-            label: '${stats.currentStreak}d streak',
+            label: '${stats.liveStreak}d streak',
             highlighted: true,
           ),
         ],
@@ -145,7 +145,7 @@ class _StatBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final color = highlighted ? cs.primary : cs.onSurface.withValues(alpha: 0.4);
+    final color = highlighted ? cs.primary : context.mutedText;
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -239,39 +239,31 @@ class _ModeCard extends StatelessWidget {
                             ),
                             const SizedBox(height: 3),
                             Text(
-                              description,
+                              // A waiting list says more than the blurb does,
+                              // and leaves the play control room.
+                              badge ?? description,
                               style: TextStyle(
                                 fontSize: 13,
-                                color: cs.onSurface.withValues(alpha: 0.5),
+                                fontWeight: badge == null
+                                    ? FontWeight.w400
+                                    : FontWeight.w600,
+                                color: badge == null
+                                    ? context.mutedText
+                                    : color,
                                 height: 1.4,
                               ),
                             ),
                           ],
                         ),
                       ),
-                      const SizedBox(width: 12),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          if (badge != null)
-                            Padding(
-                              padding: const EdgeInsets.only(bottom: 4),
-                              child: Text(
-                                badge!,
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                  color: color,
-                                ),
-                              ),
-                            ),
-                          Icon(
-                            Icons.arrow_forward_ios_rounded,
-                            size: 14,
-                            color: cs.onSurface.withValues(alpha: 0.2),
-                          ),
-                        ],
-                      ),
+                      if (onPlay == null) ...[
+                        const SizedBox(width: 12),
+                        Icon(
+                          Icons.arrow_forward_ios_rounded,
+                          size: 14,
+                          color: cs.onSurface.withValues(alpha: 0.3),
+                        ),
+                      ],
                     ],
                   ),
                 ),

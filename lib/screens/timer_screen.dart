@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../extensions.dart';
+import '../widgets/back_to.dart';
 import '../models/task.dart';
 import '../providers/defaults_provider.dart';
 import '../providers/features_provider.dart';
@@ -61,71 +62,75 @@ class _TimerScreenState extends ConsumerState<TimerScreen> {
   Widget build(BuildContext context) {
     final home = ref.watch(homeRouteProvider);
 
-    return Scaffold(
-      appBar: AppBar(
-        // Nothing sits behind this screen when the timer is the only mode, so
-        // it carries no back arrow then — and Settings has to be here either
-        // way, since the mode picker it otherwise lives on may never be shown.
-        automaticallyImplyLeading: false,
-        leading: home == '/timer'
-            ? null
-            : IconButton(
-                icon: const Icon(Icons.arrow_back),
-                tooltip: 'Back',
-                onPressed: () => context.go(home),
-              ),
-        title: const Text('Quick timer'),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.settings_outlined),
-            tooltip: 'Settings',
-            onPressed: () => context.go('/settings'),
-          ),
-          const SizedBox(width: 4),
-        ],
-      ),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const _Label('Focus for'),
-              const SizedBox(height: 8),
-              DurationPicker(
-                initial: _focusDuration,
-                onChanged: (d) => setState(() => _focusDuration = d),
-              ),
-              const SizedBox(height: 20),
-              const _Label('Then break for'),
-              const SizedBox(height: 8),
-              DurationPicker(
-                initial: _breakDuration,
-                onChanged: (d) => setState(() => _breakDuration = d),
-              ),
-              const SizedBox(height: 20),
-              const _Label('Repeat'),
-              const SizedBox(height: 8),
-              RepeatPicker(
-                initial: _cycles,
-                // Twelve focus/break pairs is a six-hour day of pomodoros;
-                // past that nobody is running one uninterrupted session.
-                max: 12,
-                onChanged: (v) => setState(() => _cycles = v),
-              ),
-              const SizedBox(height: 32),
-              _Preview(
-                focusDuration: _focusDuration,
-                breakDuration: _breakDuration,
-                cycles: _cycles,
-              ),
-              const SizedBox(height: 28),
-              FilledButton.icon(
-                onPressed: _start,
-                icon: const Icon(Icons.play_arrow_rounded),
-                label: const Text('Start timer'),
-              ),
-            ],
+    return BackTo(
+      route: home == '/timer' ? null : home,
+      child: Scaffold(
+        appBar: AppBar(
+          // Nothing sits behind this screen when the timer is the only mode, so
+          // it carries no back arrow then — and Settings has to be here either
+          // way, since the mode picker it otherwise lives on may never be shown.
+          automaticallyImplyLeading: false,
+          leading: home == '/timer'
+              ? null
+              : IconButton(
+                  icon: const Icon(Icons.arrow_back),
+                  tooltip: 'Back',
+                  onPressed: () => context.go(home),
+                ),
+          titleSpacing: home == '/timer' ? 24 : null,
+          title: const Text('Quick timer'),
+          actions: [
+            IconButton(
+              icon: const Icon(Icons.settings_outlined),
+              tooltip: 'Settings',
+              onPressed: () => context.go('/settings'),
+            ),
+            const SizedBox(width: 4),
+          ],
+        ),
+        body: SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const _Label('Focus for'),
+                const SizedBox(height: 8),
+                DurationPicker(
+                  initial: _focusDuration,
+                  onChanged: (d) => setState(() => _focusDuration = d),
+                ),
+                const SizedBox(height: 20),
+                const _Label('Then break for'),
+                const SizedBox(height: 8),
+                DurationPicker(
+                  initial: _breakDuration,
+                  onChanged: (d) => setState(() => _breakDuration = d),
+                ),
+                const SizedBox(height: 20),
+                const _Label('Repeat'),
+                const SizedBox(height: 8),
+                RepeatPicker(
+                  initial: _cycles,
+                  // Twelve focus/break pairs is a six-hour day of pomodoros;
+                  // past that nobody is running one uninterrupted session.
+                  max: 12,
+                  onChanged: (v) => setState(() => _cycles = v),
+                ),
+                const SizedBox(height: 32),
+                _Preview(
+                  focusDuration: _focusDuration,
+                  breakDuration: _breakDuration,
+                  cycles: _cycles,
+                ),
+                const SizedBox(height: 28),
+                FilledButton.icon(
+                  onPressed: _start,
+                  icon: const Icon(Icons.play_arrow_rounded),
+                  label: const Text('Start timer'),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -143,7 +148,7 @@ class _Label extends StatelessWidget {
         style: TextStyle(
           fontSize: 14,
           fontWeight: FontWeight.w600,
-          color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.55),
+          color: context.mutedText,
         ),
       );
 }
@@ -166,10 +171,13 @@ class _Preview extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
       decoration: BoxDecoration(
-        color: context.trackSurface,
+        color: context.cardSurface,
         borderRadius: BorderRadius.circular(16),
       ),
-      child: Row(
+      // Long durations and a repeat can outgrow a narrow phone.
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           _PreviewPill(
@@ -189,7 +197,7 @@ class _Preview extends StatelessWidget {
             _PreviewPill(
               icon: Icons.coffee_outlined,
               label: '${breakDuration.pretty} break',
-              color: cs.onSurface.withValues(alpha: 0.5),
+              color: context.mutedText,
             ),
           ],
           if (cycles > 1) ...[
@@ -204,10 +212,11 @@ class _Preview extends StatelessWidget {
             _PreviewPill(
               icon: Icons.repeat_rounded,
               label: '×$cycles',
-              color: cs.onSurface.withValues(alpha: 0.5),
+              color: context.mutedText,
             ),
           ],
         ],
+        ),
       ),
     );
   }
