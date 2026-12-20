@@ -3,11 +3,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:flowdo/providers/stats_provider.dart';
 
 StatsState _stats({required int streak, required int daysAgo}) => StatsState(
-      totalSessions: streak,
-      currentStreak: streak,
-      lastSessionDay: localDay(DateTime.now()) - daysAgo,
-      history: const [],
-    );
+  totalSessions: streak,
+  currentStreak: streak,
+  lastSessionDay: localDay(DateTime.now()) - daysAgo,
+  history: const [],
+);
 
 void main() {
   test('a day starts at local midnight', () {

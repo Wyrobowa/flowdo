@@ -76,12 +76,10 @@ const _textTheme = TextTheme(
 );
 
 ThemeData _build(Brightness brightness, _Tones t) => ThemeData(
-      useMaterial3: true,
-      textTheme: _textTheme,
-      colorScheme: ColorScheme.fromSeed(
-        seedColor: _seed,
-        brightness: brightness,
-      ).copyWith(
+  useMaterial3: true,
+  textTheme: _textTheme,
+  colorScheme: ColorScheme.fromSeed(seedColor: _seed, brightness: brightness)
+      .copyWith(
         primary: t.accent,
         onPrimary: t.onAccent,
         primaryContainer: t.accentSoft,
@@ -98,60 +96,59 @@ ThemeData _build(Brightness brightness, _Tones t) => ThemeData(
         surfaceTint: Colors.transparent,
         outlineVariant: t.track,
       ),
-      scaffoldBackgroundColor: t.background,
-      appBarTheme: AppBarTheme(
-        backgroundColor: t.background,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        centerTitle: false,
-        titleSpacing: 4,
-        titleTextStyle: TextStyle(
-          fontSize: 22,
-          fontWeight: FontWeight.w700,
-          color: t.ink,
-          letterSpacing: -0.4,
-        ),
+  scaffoldBackgroundColor: t.background,
+  appBarTheme: AppBarTheme(
+    backgroundColor: t.background,
+    elevation: 0,
+    scrolledUnderElevation: 0,
+    centerTitle: false,
+    titleSpacing: 4,
+    titleTextStyle: TextStyle(
+      fontSize: 22,
+      fontWeight: FontWeight.w700,
+      color: t.ink,
+      letterSpacing: -0.4,
+    ),
+  ),
+  cardTheme: CardThemeData(
+    elevation: 0,
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+    color: t.card,
+  ),
+  bottomSheetTheme: BottomSheetThemeData(
+    backgroundColor: t.card,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+    ),
+  ),
+  floatingActionButtonTheme: FloatingActionButtonThemeData(
+    elevation: 2,
+    highlightElevation: 4,
+    backgroundColor: t.accentSoft,
+    foregroundColor: t.onAccentSoft,
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+  ),
+  filledButtonTheme: FilledButtonThemeData(
+    style: FilledButton.styleFrom(
+      minimumSize: const Size.fromHeight(54),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      textStyle: const TextStyle(
+        fontSize: 16,
+        fontWeight: FontWeight.w600,
+        letterSpacing: 0,
       ),
-      cardTheme: CardThemeData(
-        elevation: 0,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        color: t.card,
-      ),
-      bottomSheetTheme: BottomSheetThemeData(
-        backgroundColor: t.card,
-        shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-        ),
-      ),
-      floatingActionButtonTheme: FloatingActionButtonThemeData(
-        elevation: 2,
-        highlightElevation: 4,
-        backgroundColor: t.accentSoft,
-        foregroundColor: t.onAccentSoft,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-      ),
-      filledButtonTheme: FilledButtonThemeData(
-        style: FilledButton.styleFrom(
-          minimumSize: const Size.fromHeight(54),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-          textStyle: const TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w600,
-            letterSpacing: 0,
-          ),
-        ),
-      ),
-      inputDecorationTheme: InputDecorationTheme(
-        filled: true,
-        fillColor: t.chip,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide.none,
-        ),
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      ),
-    );
+    ),
+  ),
+  inputDecorationTheme: InputDecorationTheme(
+    filled: true,
+    fillColor: t.chip,
+    border: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(12),
+      borderSide: BorderSide.none,
+    ),
+    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+  ),
+);
 
 final ThemeData appTheme = _build(Brightness.light, _light);
 

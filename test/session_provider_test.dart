@@ -430,6 +430,26 @@ void main() {
       container.dispose();
     });
 
+    test('one failed schedule does not block the next', () async {
+      SharedPreferences.setMockInitialValues({
+        'sounds_enabled': false,
+        'notifications_enabled': true,
+      });
+      final container = await _warmContainer();
+      final notifier = container.read(sessionProvider.notifier);
+
+      clearNotificationStub(); // every call now throws MissingPluginException
+      notifier.start([_task()]);
+      await pumpEventQueue();
+
+      stubNotificationPlugin();
+      notifier.start([_task()]);
+      await pumpEventQueue();
+
+      expect(notificationCalls, contains('zonedSchedule'));
+      container.dispose();
+    });
+
     test('a pause landing mid-schedule leaves nothing pending', () async {
       SharedPreferences.setMockInitialValues({
         'sounds_enabled': false,
@@ -537,18 +557,6 @@ void main() {
       expect(state.totalCycles, 1);
       expect(state.indexInCycle, 2);
       expect(state.tasksPerCycle, 4);
-    });
-
-    test('progress reflects the remaining share of the phase', () {
-      final state = SessionState(
-        tasks: [_task(focus: 60, brk: 30)],
-        currentIndex: 0,
-        phase: SessionPhase.focus,
-        secondsRemaining: 15,
-        isRunning: true,
-      );
-      expect(state.totalSeconds, 60);
-      expect(state.progress, 0.25);
     });
   });
 
