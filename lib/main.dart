@@ -5,6 +5,7 @@ import 'providers/defaults_provider.dart';
 import 'providers/theme_provider.dart';
 import 'router.dart';
 import 'theme.dart';
+import 'widgets/compact_frame.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -31,7 +32,7 @@ class FlowdoApp extends ConsumerWidget {
         value: Theme.of(context).brightness == Brightness.dark
             ? SystemUiOverlayStyle.light
             : SystemUiOverlayStyle.dark,
-        child: child!,
+        child: CompactFrame(child: child!),
       ),
     );
   }
