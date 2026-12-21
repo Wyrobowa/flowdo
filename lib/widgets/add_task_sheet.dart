@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/l10n.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../extensions.dart';
@@ -100,7 +101,9 @@ class _AddTaskSheetState extends ConsumerState<AddTaskSheet> {
                 Row(
                   children: [
                     Text(
-                      widget.task == null ? 'New task' : 'Edit task',
+                      widget.task == null
+                          ? context.l.newTask
+                          : context.l.editTask,
                       style: const TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.w700,
@@ -111,7 +114,7 @@ class _AddTaskSheetState extends ConsumerState<AddTaskSheet> {
                       const Spacer(),
                       IconButton(
                         icon: Icon(Icons.delete_outline, color: cs.error),
-                        tooltip: 'Delete task',
+                        tooltip: context.l.deleteTask,
                         onPressed: () {
                           ref
                               .read(tasksProvider.notifier)
@@ -127,8 +130,8 @@ class _AddTaskSheetState extends ConsumerState<AddTaskSheet> {
                   controller: _titleCtrl,
                   autofocus: true,
                   textCapitalization: TextCapitalization.sentences,
-                  decoration: const InputDecoration(
-                    hintText: 'What do you want to work on?',
+                  decoration: InputDecoration(
+                    hintText: context.l.taskTitleHint,
                   ),
                   onSubmitted: (_) => _save(),
                 ),
@@ -139,19 +142,17 @@ class _AddTaskSheetState extends ConsumerState<AddTaskSheet> {
                   textCapitalization: TextCapitalization.sentences,
                   minLines: 1,
                   maxLines: 3,
-                  decoration: const InputDecoration(
-                    hintText: 'Add a note (optional)',
-                  ),
+                  decoration: InputDecoration(hintText: context.l.taskNoteHint),
                 ),
                 const SizedBox(height: 24),
-                _SectionLabel(label: 'Focus time'),
+                _SectionLabel(label: context.l.focusTime),
                 const SizedBox(height: 8),
                 DurationPicker(
                   initial: _focusDuration,
                   onChanged: (d) => setState(() => _focusDuration = d),
                 ),
                 const SizedBox(height: 20),
-                _SectionLabel(label: 'Break after'),
+                _SectionLabel(label: context.l.breakAfter),
                 const SizedBox(height: 8),
                 DurationPicker(
                   initial: _breakDuration,
@@ -162,7 +163,9 @@ class _AddTaskSheetState extends ConsumerState<AddTaskSheet> {
                   onPressed: isValid ? _save : null,
                   style: FilledButton.styleFrom(backgroundColor: cs.primary),
                   child: Text(
-                    widget.task == null ? 'Add task' : 'Save changes',
+                    widget.task == null
+                        ? context.l.addTask
+                        : context.l.saveChanges,
                   ),
                 ),
               ],

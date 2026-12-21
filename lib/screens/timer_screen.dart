@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/l10n.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -45,7 +46,7 @@ class _TimerScreenState extends ConsumerState<TimerScreen> {
     ref.read(lastBreakProvider.notifier).set(breakSecs);
     ref.read(lastCyclesProvider.notifier).set(_cycles);
     final task = Task(
-      title: 'Focus',
+      title: context.l.phaseFocus,
       focusSeconds: focusSecs,
       breakSeconds: breakSecs,
     );
@@ -72,15 +73,15 @@ class _TimerScreenState extends ConsumerState<TimerScreen> {
               ? null
               : IconButton(
                   icon: const Icon(Icons.arrow_back),
-                  tooltip: 'Back',
+                  tooltip: context.l.back,
                   onPressed: () => context.go(home),
                 ),
           titleSpacing: home == '/timer' ? 24 : null,
-          title: const Text('Quick timer'),
+          title: Text(context.l.quickTimer),
           actions: [
             IconButton(
               icon: const Icon(Icons.settings_outlined),
-              tooltip: 'Settings',
+              tooltip: context.l.settings,
               onPressed: () => context.go('/settings'),
             ),
             const SizedBox(width: 4),
@@ -92,21 +93,21 @@ class _TimerScreenState extends ConsumerState<TimerScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const _Label('Focus for'),
+                _Label(context.l.focusFor),
                 const SizedBox(height: 8),
                 DurationPicker(
                   initial: _focusDuration,
                   onChanged: (d) => setState(() => _focusDuration = d),
                 ),
                 const SizedBox(height: 20),
-                const _Label('Then break for'),
+                _Label(context.l.thenBreakFor),
                 const SizedBox(height: 8),
                 DurationPicker(
                   initial: _breakDuration,
                   onChanged: (d) => setState(() => _breakDuration = d),
                 ),
                 const SizedBox(height: 20),
-                const _Label('Repeat'),
+                _Label(context.l.repeat),
                 const SizedBox(height: 8),
                 RepeatPicker(
                   initial: _cycles,
@@ -125,7 +126,7 @@ class _TimerScreenState extends ConsumerState<TimerScreen> {
                 FilledButton.icon(
                   onPressed: _start,
                   icon: const Icon(Icons.play_arrow_rounded),
-                  label: const Text('Start timer'),
+                  label: Text(context.l.startTimer),
                 ),
               ],
             ),
@@ -180,7 +181,7 @@ class _Preview extends StatelessWidget {
           children: [
             _PreviewPill(
               icon: Icons.timer_outlined,
-              label: '${focusDuration.pretty} focus',
+              label: context.l.focusAmount(focusDuration.pretty(context.l)),
               color: cs.primary,
             ),
             if (breakDuration.inSeconds > 0) ...[
@@ -194,7 +195,7 @@ class _Preview extends StatelessWidget {
               ),
               _PreviewPill(
                 icon: Icons.coffee_outlined,
-                label: '${breakDuration.pretty} break',
+                label: context.l.breakAmount(breakDuration.pretty(context.l)),
                 color: context.mutedText,
               ),
             ],

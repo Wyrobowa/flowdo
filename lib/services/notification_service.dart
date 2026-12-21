@@ -47,9 +47,10 @@ class NotificationService {
     );
   }
 
-  static AndroidFlutterLocalNotificationsPlugin? get _android =>
-      _plugin.resolvePlatformSpecificImplementation<
-          AndroidFlutterLocalNotificationsPlugin>();
+  static AndroidFlutterLocalNotificationsPlugin? get _android => _plugin
+      .resolvePlatformSpecificImplementation<
+        AndroidFlutterLocalNotificationsPlugin
+      >();
 
   /// Requests system notification permission. Returns true if granted.
   static Future<bool> requestPermission() async {
@@ -62,18 +63,26 @@ class NotificationService {
     }
 
     bool granted = false;
-    final macOS = _plugin.resolvePlatformSpecificImplementation<
-        MacOSFlutterLocalNotificationsPlugin>();
+    final macOS = _plugin
+        .resolvePlatformSpecificImplementation<
+          MacOSFlutterLocalNotificationsPlugin
+        >();
     if (macOS != null) {
-      granted = await macOS.requestPermissions(
-            alert: true, badge: true, sound: true) ??
+      granted =
+          await macOS.requestPermissions(
+            alert: true,
+            badge: true,
+            sound: true,
+          ) ??
           false;
     }
-    final iOS = _plugin.resolvePlatformSpecificImplementation<
-        IOSFlutterLocalNotificationsPlugin>();
+    final iOS = _plugin
+        .resolvePlatformSpecificImplementation<
+          IOSFlutterLocalNotificationsPlugin
+        >();
     if (iOS != null) {
-      granted = await iOS.requestPermissions(
-            alert: true, badge: true, sound: true) ??
+      granted =
+          await iOS.requestPermissions(alert: true, badge: true, sound: true) ??
           false;
     }
     if (macOS == null && iOS == null) granted = true;

@@ -5,6 +5,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../l10n/l10n.dart';
 import '../models/task.dart';
 import '../providers/defaults_provider.dart';
 import '../providers/notifications_provider.dart';
@@ -44,20 +45,15 @@ class SessionState {
   int get totalSeconds {
     final task = currentTask;
     if (task == null) return 1;
-    return phase == SessionPhase.focus
-        ? task.focusSeconds
-        : task.breakSeconds;
+    return phase == SessionPhase.focus ? task.focusSeconds : task.breakSeconds;
   }
 
   // Cycle-aware progress helpers
-  int get currentCycle =>
-      cycleSize > 0 ? currentIndex ~/ cycleSize + 1 : 1;
-  int get totalCycles =>
-      cycleSize > 0 ? tasks.length ~/ cycleSize : 1;
+  int get currentCycle => cycleSize > 0 ? currentIndex ~/ cycleSize + 1 : 1;
+  int get totalCycles => cycleSize > 0 ? tasks.length ~/ cycleSize : 1;
   int get indexInCycle =>
       cycleSize > 0 ? currentIndex % cycleSize : currentIndex;
-  int get tasksPerCycle =>
-      cycleSize > 0 ? cycleSize : tasks.length;
+  int get tasksPerCycle => cycleSize > 0 ? cycleSize : tasks.length;
 
   SessionState copyWith({
     int? currentIndex,
@@ -65,17 +61,16 @@ class SessionState {
     int? secondsRemaining,
     bool? isRunning,
     int? focusedSeconds,
-  }) =>
-      SessionState(
-        tasks: tasks,
-        currentIndex: currentIndex ?? this.currentIndex,
-        phase: phase ?? this.phase,
-        secondsRemaining: secondsRemaining ?? this.secondsRemaining,
-        isRunning: isRunning ?? this.isRunning,
-        cycleSize: cycleSize,
-        origin: origin,
-        focusedSeconds: focusedSeconds ?? this.focusedSeconds,
-      );
+  }) => SessionState(
+    tasks: tasks,
+    currentIndex: currentIndex ?? this.currentIndex,
+    phase: phase ?? this.phase,
+    secondsRemaining: secondsRemaining ?? this.secondsRemaining,
+    isRunning: isRunning ?? this.isRunning,
+    cycleSize: cycleSize,
+    origin: origin,
+    focusedSeconds: focusedSeconds ?? this.focusedSeconds,
+  );
 }
 
 const _kSession = 'persisted_session';
@@ -125,15 +120,17 @@ class SessionNotifier extends StateNotifier<SessionState?> {
   /// [origin] — the route to navigate back to when the session ends.
   void start(List<Task> tasks, {int cycleSize = 0, String origin = '/'}) {
     if (tasks.isEmpty) return;
-    _run(SessionState(
-      tasks: tasks,
-      currentIndex: 0,
-      phase: SessionPhase.focus,
-      secondsRemaining: tasks.first.focusSeconds,
-      isRunning: true,
-      cycleSize: cycleSize,
-      origin: origin,
-    ));
+    _run(
+      SessionState(
+        tasks: tasks,
+        currentIndex: 0,
+        phase: SessionPhase.focus,
+        secondsRemaining: tasks.first.focusSeconds,
+        isRunning: true,
+        cycleSize: cycleSize,
+        origin: origin,
+      ),
+    );
   }
 
   void togglePause() {
@@ -282,9 +279,10 @@ class SessionNotifier extends StateNotifier<SessionState?> {
     _sound(switch (next) {
       SessionPhase.done => SoundService.sessionComplete,
       SessionPhase.breakTime => SoundService.focusEnd,
-      SessionPhase.focus => s.phase == SessionPhase.focus
-          ? SoundService.focusEnd
-          : SoundService.breakEnd,
+      SessionPhase.focus =>
+        s.phase == SessionPhase.focus
+            ? SoundService.focusEnd
+            : SoundService.breakEnd,
     });
   }
 
@@ -295,15 +293,15 @@ class SessionNotifier extends StateNotifier<SessionState?> {
   /// twin instead of doubling it.
   PhaseAlert _alertFor(SessionState s, DateTime at) {
     final isFocus = s.phase == SessionPhase.focus;
+    final l = deviceL10n();
+    final task = l.alertTaskDone(s.currentTask?.title ?? l.alertTaskFallback);
     final (title, body) = switch (_following(s, 0).phase) {
-      SessionPhase.done => ('Session complete!', 'All done. Great work!'),
-      SessionPhase.breakTime => (
-          '${s.currentTask?.title ?? 'Task'} done!',
-          'Time for a break.',
-        ),
-      SessionPhase.focus => isFocus
-          ? ('${s.currentTask?.title ?? 'Task'} done!', 'Moving to next task.')
-          : ('Break over!', 'Back to work!'),
+      SessionPhase.done => (l.sessionComplete, l.alertSessionDoneBody),
+      SessionPhase.breakTime => (task, l.alertBreakBody),
+      SessionPhase.focus =>
+        isFocus
+            ? (task, l.alertNextTaskBody)
+            : (l.alertBreakOver, l.alertBackToWork),
     };
     return PhaseAlert(
       id: s.currentIndex * 2 + (isFocus ? 1 : 2),
@@ -320,7 +318,9 @@ class SessionNotifier extends StateNotifier<SessionState?> {
     var s = state;
     var endsAt = _endsAt;
     final alerts = <PhaseAlert>[];
-    if (s != null && endsAt != null && _ref.read(notificationsEnabledProvider)) {
+    if (s != null &&
+        endsAt != null &&
+        _ref.read(notificationsEnabledProvider)) {
       while (s!.phase != SessionPhase.done &&
           alerts.length < _maxScheduledAlerts) {
         alerts.add(_alertFor(s, endsAt!));
@@ -405,7 +405,8 @@ class SessionNotifier extends StateNotifier<SessionState?> {
     if (!isRunning) return;
 
     // Saves from before endsAt was stored carry only the time of the save.
-    _endsAt = DateTime.tryParse(data['endsAt'] as String? ?? '') ??
+    _endsAt =
+        DateTime.tryParse(data['endsAt'] as String? ?? '') ??
         savedAt.add(Duration(seconds: remaining));
     _startTicking();
     sync();
@@ -419,7 +420,6 @@ class SessionNotifier extends StateNotifier<SessionState?> {
   }
 }
 
-final sessionProvider =
-    StateNotifierProvider<SessionNotifier, SessionState?>(
+final sessionProvider = StateNotifierProvider<SessionNotifier, SessionState?>(
   (ref) => SessionNotifier(ref),
 );

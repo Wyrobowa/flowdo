@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/l10n.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -15,8 +16,7 @@ class ModeSelectScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final features = ref.watch(featuresProvider);
     final pending = ref.watch(pendingTasksProvider);
-    final pendingLabel =
-        '${pending.length} task${pending.length == 1 ? '' : 's'}';
+    final pendingLabel = context.l.taskCount(pending.length);
     final accent = Theme.of(context).colorScheme.primary;
     final stats = ref.watch(statsProvider);
 
@@ -45,7 +45,7 @@ class ModeSelectScreen extends ConsumerWidget {
                         ),
                         const SizedBox(height: 3),
                         Text(
-                          'How do you want to work today?',
+                          context.l.modeQuestion,
                           style: TextStyle(
                             fontSize: 15,
                             color: context.mutedText,
@@ -56,7 +56,7 @@ class ModeSelectScreen extends ConsumerWidget {
                   ),
                   IconButton(
                     icon: const Icon(Icons.settings_outlined),
-                    tooltip: 'Settings',
+                    tooltip: context.l.settings,
                     onPressed: () => context.go('/settings'),
                   ),
                 ],
@@ -66,8 +66,8 @@ class ModeSelectScreen extends ConsumerWidget {
                 _ModeCard(
                   color: accent,
                   icon: Icons.timer_outlined,
-                  title: 'Quick timer',
-                  description: 'Set a duration and start focusing — no setup needed.',
+                  title: context.l.quickTimer,
+                  description: context.l.quickTimerModeDescription,
                   badge: null,
                   onTap: () => context.go('/timer'),
                 ),
@@ -77,8 +77,8 @@ class ModeSelectScreen extends ConsumerWidget {
                 _ModeCard(
                   color: accent,
                   icon: Icons.checklist_rounded,
-                  title: 'Tasks & breaks',
-                  description: 'Add tasks with custom focus time and breaks.',
+                  title: context.l.tasksAndBreaks,
+                  description: context.l.tasksModeDescription,
                   badge: pending.isEmpty ? null : pendingLabel,
                   onTap: () => context.go('/tasks'),
                   // A single pass of the pending list, the way the Start bar
@@ -88,14 +88,12 @@ class ModeSelectScreen extends ConsumerWidget {
                       ? null
                       : () {
                           HapticFeedback.mediumImpact();
-                          ref.read(sessionProvider.notifier).start(
-                                pending,
-                                cycleSize: 0,
-                                origin: '/tasks',
-                              );
+                          ref
+                              .read(sessionProvider.notifier)
+                              .start(pending, cycleSize: 0, origin: '/tasks');
                           context.go('/session');
                         },
-                  playLabel: 'Start $pendingLabel',
+                  playLabel: context.l.startTasks(pendingLabel),
                 ),
                 const SizedBox(height: 14),
               ],
@@ -121,13 +119,13 @@ class _StatsRow extends StatelessWidget {
       children: [
         _StatBadge(
           icon: Icons.check_circle_outline,
-          label: '${stats.totalSessions} session${stats.totalSessions == 1 ? '' : 's'}',
+          label: context.l.sessionCount(stats.totalSessions),
         ),
         if (stats.liveStreak > 1) ...[
           const SizedBox(width: 14),
           _StatBadge(
             icon: Icons.local_fire_department_outlined,
-            label: '${stats.liveStreak}d streak',
+            label: context.l.streakDays(stats.liveStreak),
             highlighted: true,
           ),
         ],
@@ -137,7 +135,11 @@ class _StatsRow extends StatelessWidget {
 }
 
 class _StatBadge extends StatelessWidget {
-  const _StatBadge({required this.icon, required this.label, this.highlighted = false});
+  const _StatBadge({
+    required this.icon,
+    required this.label,
+    this.highlighted = false,
+  });
   final IconData icon;
   final String label;
   final bool highlighted;
@@ -174,8 +176,10 @@ class _ModeCard extends StatelessWidget {
     required this.onTap,
     this.onPlay,
     this.playLabel,
-  }) : assert(onPlay == null || playLabel != null,
-            'A play control needs a label of its own');
+  }) : assert(
+         onPlay == null || playLabel != null,
+         'A play control needs a label of its own',
+       );
 
   final Color color;
   final IconData icon;
@@ -211,8 +215,12 @@ class _ModeCard extends StatelessWidget {
                 borderRadius: BorderRadius.circular(20),
                 onTap: onTap,
                 child: Padding(
-                  padding:
-                      EdgeInsets.fromLTRB(20, 20, onPlay == null ? 20 : 8, 20),
+                  padding: EdgeInsets.fromLTRB(
+                    20,
+                    20,
+                    onPlay == null ? 20 : 8,
+                    20,
+                  ),
                   child: Row(
                     children: [
                       Container(

@@ -24,16 +24,18 @@ class FeaturesNotifier extends StateNotifier<FeaturesState> {
   }
 
   static FeaturesState _stored(SharedPreferences? prefs) => FeaturesState(
-        timer: prefs?.getBool('feature_timer') ?? true,
-        tasks: prefs?.getBool('feature_tasks') ?? true,
-      );
+    timer: prefs?.getBool('feature_timer') ?? true,
+    tasks: prefs?.getBool('feature_tasks') ?? true,
+  );
 
   Future<void> _load() async {
     state = _stored(await SharedPreferences.getInstance());
   }
 
-  Future<void> setTimer(bool val) => _update(state.copyWith(timer: val), 'feature_timer', val);
-  Future<void> setTasks(bool val) => _update(state.copyWith(tasks: val), 'feature_tasks', val);
+  Future<void> setTimer(bool val) =>
+      _update(state.copyWith(timer: val), 'feature_timer', val);
+  Future<void> setTasks(bool val) =>
+      _update(state.copyWith(tasks: val), 'feature_tasks', val);
 
   Future<void> _update(FeaturesState next, String key, bool val) async {
     if (next.enabledCount == 0) return;

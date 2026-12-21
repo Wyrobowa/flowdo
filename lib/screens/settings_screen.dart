@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/l10n.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -35,21 +36,21 @@ class SettingsScreen extends ConsumerWidget {
         appBar: AppBar(
           leading: IconButton(
             icon: const Icon(Icons.arrow_back),
-            tooltip: 'Back',
+            tooltip: context.l.back,
             onPressed: () => context.go(home),
           ),
-          title: const Text('Settings'),
+          title: Text(context.l.settings),
         ),
         body: ListView(
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 40),
           children: [
-            _SectionLabel('Modes'),
+            _SectionLabel(context.l.settingsModes),
             _Card(
               child: Column(
                 children: [
                   _ToggleRow(
-                    label: 'Quick timer',
-                    description: 'Simple countdown with no task list.',
+                    label: context.l.quickTimer,
+                    description: context.l.quickTimerSettingDescription,
                     value: features.timer,
                     enabled: !(features.timer && features.enabledCount == 1),
                     onChanged: (v) =>
@@ -57,8 +58,8 @@ class SettingsScreen extends ConsumerWidget {
                   ),
                   const _Divider(),
                   _ToggleRow(
-                    label: 'Tasks & breaks',
-                    description: 'Focus blocks linked to a task list.',
+                    label: context.l.tasksAndBreaks,
+                    description: context.l.tasksSettingDescription,
                     value: features.tasks,
                     enabled: !(features.tasks && features.enabledCount == 1),
                     onChanged: (v) =>
@@ -68,29 +69,29 @@ class SettingsScreen extends ConsumerWidget {
               ),
             ),
             const SizedBox(height: 28),
-            _SectionLabel('Appearance'),
+            _SectionLabel(context.l.appearance),
             _Card(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _RowLabel('Theme'),
+                  _RowLabel(context.l.theme),
                   const SizedBox(height: 12),
                   SegmentedButton<ThemeMode>(
-                    segments: const [
+                    segments: [
                       ButtonSegment(
                         value: ThemeMode.light,
-                        icon: Icon(Icons.light_mode_outlined),
-                        label: Text('Light'),
+                        icon: const Icon(Icons.light_mode_outlined),
+                        label: Text(context.l.themeLight),
                       ),
                       ButtonSegment(
                         value: ThemeMode.dark,
-                        icon: Icon(Icons.dark_mode_outlined),
-                        label: Text('Dark'),
+                        icon: const Icon(Icons.dark_mode_outlined),
+                        label: Text(context.l.themeDark),
                       ),
                       ButtonSegment(
                         value: ThemeMode.system,
-                        icon: Icon(Icons.brightness_auto_outlined),
-                        label: Text('System'),
+                        icon: const Icon(Icons.brightness_auto_outlined),
+                        label: Text(context.l.themeSystem),
                       ),
                     ],
                     selected: {themeMode},
@@ -101,12 +102,12 @@ class SettingsScreen extends ConsumerWidget {
               ),
             ),
             const SizedBox(height: 28),
-            _SectionLabel('Session defaults'),
+            _SectionLabel(context.l.sessionDefaults),
             _Card(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _RowLabel('Focus time'),
+                  _RowLabel(context.l.focusTime),
                   const SizedBox(height: 12),
                   DurationPicker(
                     initial: Duration(seconds: defaultFocus),
@@ -120,7 +121,7 @@ class SettingsScreen extends ConsumerWidget {
                     },
                   ),
                   const SizedBox(height: 20),
-                  _RowLabel('Break after'),
+                  _RowLabel(context.l.breakAfter),
                   const SizedBox(height: 12),
                   DurationPicker(
                     initial: Duration(seconds: defaultBreak),
@@ -132,20 +133,19 @@ class SettingsScreen extends ConsumerWidget {
                     },
                   ),
                   const SizedBox(height: 20),
-                  _RowLabel('Countdown warning'),
+                  _RowLabel(context.l.countdownWarning),
                   const SizedBox(height: 12),
-                  Row(
+                  // Wraps rather than overflows where "10 s" is written wider.
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
                     children: [3, 5, 7, 10].map((secs) {
-                      final selected = countdownSeconds == secs;
-                      return Padding(
-                        padding: const EdgeInsets.only(right: 8),
-                        child: ChoiceChip(
-                          label: Text('${secs}s'),
-                          selected: selected,
-                          onSelected: (_) => ref
-                              .read(countdownSecondsProvider.notifier)
-                              .set(secs.clamp(3, 10)),
-                        ),
+                      return ChoiceChip(
+                        label: Text(context.l.durSeconds(secs)),
+                        selected: countdownSeconds == secs,
+                        onSelected: (_) => ref
+                            .read(countdownSecondsProvider.notifier)
+                            .set(secs.clamp(3, 10)),
                       );
                     }).toList(),
                   ),
@@ -153,66 +153,65 @@ class SettingsScreen extends ConsumerWidget {
               ),
             ),
             const SizedBox(height: 28),
-            _SectionLabel('Sound & notifications'),
+            _SectionLabel(context.l.soundAndNotifications),
             _Card(
               child: Column(
                 children: [
                   _ToggleRow(
-                    label: 'Sounds',
-                    description: 'Play a chime when focus or break ends.',
+                    label: context.l.sounds,
+                    description: context.l.soundsDescription,
                     value: soundsEnabled,
                     onChanged: (val) =>
                         ref.read(soundsEnabledProvider.notifier).set(val),
                   ),
                   const _Divider(),
                   _ToggleRow(
-                label: 'Enable notifications',
-                description: 'Get alerted when focus or break time ends.',
-                value: notifEnabled,
-                onChanged: (val) async {
-                  if (val) {
-                    final granted = await NotificationService.requestPermission();
-                    if (!granted && context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text(
-                            'Notifications are blocked — enable them in System Settings.',
-                          ),
-                        ),
-                      );
-                    }
-                  }
-                  ref.read(notificationsEnabledProvider.notifier).set(val);
-                },
+                    label: context.l.enableNotifications,
+                    description: context.l.notificationsDescription,
+                    value: notifEnabled,
+                    onChanged: (val) async {
+                      if (val) {
+                        final granted =
+                            await NotificationService.requestPermission();
+                        if (!granted && context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(context.l.notificationsBlocked),
+                            ),
+                          );
+                        }
+                      }
+                      ref.read(notificationsEnabledProvider.notifier).set(val);
+                    },
                   ),
                   _ExactAlarmRow(visible: notifEnabled),
                 ],
               ),
             ),
             const SizedBox(height: 28),
-            _SectionLabel('About'),
+            _SectionLabel(context.l.about),
             _Card(
               verticalPadding: 8,
               child: Column(
                 children: [
                   _NavRow(
-                    label: 'Session history',
+                    label: context.l.sessionHistory,
                     onTap: () => context.go('/history'),
                   ),
                   const _Divider(height: 1),
                   _NavRow(
-                    label: 'Privacy policy',
+                    label: context.l.privacyPolicy,
                     onTap: () => context.go('/privacy'),
                   ),
                   const _Divider(height: 1),
-                  _InfoRow(label: 'App', value: 'Flowdo'),
+                  _InfoRow(label: context.l.aboutApp, value: 'Flowdo'),
                   const _Divider(height: 1),
                   _InfoRow(
-                    label: 'Version',
+                    label: context.l.version,
                     value: ref.watch(appVersionProvider).value ?? '',
                   ),
                   const _Divider(height: 1),
-                  _InfoRow(label: 'Built with', value: 'Flutter'),
+                  _InfoRow(label: context.l.builtWith, value: 'Flutter'),
                 ],
               ),
             ),
@@ -231,17 +230,17 @@ class _SectionLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(left: 4, bottom: 10),
-        child: Text(
-          text.toUpperCase(),
-          style: TextStyle(
-            fontSize: 11,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 1.0,
-            color: context.mutedText,
-          ),
-        ),
-      );
+    padding: const EdgeInsets.only(left: 4, bottom: 10),
+    child: Text(
+      text.toUpperCase(),
+      style: TextStyle(
+        fontSize: 11,
+        fontWeight: FontWeight.w700,
+        letterSpacing: 1.0,
+        color: context.mutedText,
+      ),
+    ),
+  );
 }
 
 class _Card extends StatelessWidget {
@@ -251,14 +250,14 @@ class _Card extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        width: double.infinity,
-        padding: EdgeInsets.symmetric(horizontal: 20, vertical: verticalPadding),
-        decoration: BoxDecoration(
-          color: context.cardSurface,
-          borderRadius: BorderRadius.circular(20),
-        ),
-        child: child,
-      );
+    width: double.infinity,
+    padding: EdgeInsets.symmetric(horizontal: 20, vertical: verticalPadding),
+    decoration: BoxDecoration(
+      color: context.cardSurface,
+      borderRadius: BorderRadius.circular(20),
+    ),
+    child: child,
+  );
 }
 
 class _RowLabel extends StatelessWidget {
@@ -267,13 +266,13 @@ class _RowLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Text(
-        text,
-        style: TextStyle(
-          fontSize: 14,
-          fontWeight: FontWeight.w600,
-          color: context.mutedText,
-        ),
-      );
+    text,
+    style: TextStyle(
+      fontSize: 14,
+      fontWeight: FontWeight.w600,
+      color: context.mutedText,
+    ),
+  );
 }
 
 /// Tall enough to be a tap target, for the rows that are one.
@@ -300,13 +299,7 @@ class _InfoRow extends StatelessWidget {
               color: cs.onSurface,
             ),
           ),
-          Text(
-            value,
-            style: TextStyle(
-              fontSize: 15,
-              color: context.mutedText,
-            ),
-          ),
+          Text(value, style: TextStyle(fontSize: 15, color: context.mutedText)),
         ],
       ),
     );
@@ -319,9 +312,9 @@ class _Divider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Divider(
-        height: height,
-        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.08),
-      );
+    height: height,
+    color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.08),
+  );
 }
 
 class _ToggleRow extends StatelessWidget {
@@ -343,41 +336,41 @@ class _ToggleRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return MergeSemantics(
       child: Row(
-      children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                label,
-                style: const TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w600,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 3),
-              Text(
-                description,
-                style: TextStyle(
-                  fontSize: 13,
-                  color: context.mutedText,
-                  height: 1.4,
+                const SizedBox(height: 3),
+                Text(
+                  description,
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: context.mutedText,
+                    height: 1.4,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
-        const SizedBox(width: 12),
-        Switch(
-          value: value,
-          onChanged: enabled
-              ? (v) {
-                  HapticFeedback.selectionClick();
-                  onChanged(v);
-                }
-              : null,
-        ),
-      ],
+          const SizedBox(width: 12),
+          Switch(
+            value: value,
+            onChanged: enabled
+                ? (v) {
+                    HapticFeedback.selectionClick();
+                    onChanged(v);
+                  }
+                : null,
+          ),
+        ],
       ),
     );
   }
@@ -408,10 +401,7 @@ class _NavRow extends StatelessWidget {
                 color: cs.onSurface,
               ),
             ),
-            Icon(
-              Icons.chevron_right,
-              color: context.mutedText,
-            ),
+            Icon(Icons.chevron_right, color: context.mutedText),
           ],
         ),
       ),
@@ -470,14 +460,16 @@ class _ExactAlarmRowState extends State<_ExactAlarmRow>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Precise timing',
-                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+                  Text(
+                    context.l.preciseTiming,
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                   const SizedBox(height: 3),
                   Text(
-                    'Alerts may arrive a few minutes late. Allow exact alarms '
-                    'to be told the moment your timer ends.',
+                    context.l.preciseTimingBody,
                     style: TextStyle(
                       fontSize: 13,
                       color: context.mutedText,
@@ -493,7 +485,7 @@ class _ExactAlarmRowState extends State<_ExactAlarmRow>
                 HapticFeedback.selectionClick();
                 await NotificationService.requestExactAlarms();
               },
-              child: const Text('Allow'),
+              child: Text(context.l.allow),
             ),
           ],
         ),

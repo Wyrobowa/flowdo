@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import '../l10n/l10n.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 import '../extensions.dart';
 import '../models/session_record.dart';
 import '../providers/stats_provider.dart';
@@ -20,10 +22,10 @@ class HistoryScreen extends ConsumerWidget {
         appBar: AppBar(
           leading: IconButton(
             icon: const Icon(Icons.arrow_back),
-            tooltip: 'Back',
+            tooltip: context.l.back,
             onPressed: () => context.go('/settings'),
           ),
-          title: const Text('Session history'),
+          title: Text(context.l.sessionHistory),
         ),
         body: history.isEmpty
             ? const _EmptyHistory()
@@ -45,7 +47,11 @@ class HistoryScreen extends ConsumerWidget {
                           child: Semantics(
                             header: true,
                             child: Text(
-                              _dayLabel(record.completedAt, today - day),
+                              _dayLabel(
+                                context,
+                                record.completedAt,
+                                today - day,
+                              ),
                               style: TextStyle(
                                 fontSize: 14,
                                 fontWeight: FontWeight.w600,
@@ -63,25 +69,13 @@ class HistoryScreen extends ConsumerWidget {
     );
   }
 
-  String _dayLabel(DateTime date, int daysAgo) {
-    if (daysAgo == 0) return 'Today';
-    if (daysAgo == 1) return 'Yesterday';
-    const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-    const months = [
-      'Jan',
-      'Feb',
-      'Mar',
-      'Apr',
-      'May',
-      'Jun',
-      'Jul',
-      'Aug',
-      'Sep',
-      'Oct',
-      'Nov',
-      'Dec',
-    ];
-    return '${weekdays[date.weekday - 1]} ${date.day} ${months[date.month - 1]}';
+  String _dayLabel(BuildContext context, DateTime date, int daysAgo) {
+    if (daysAgo == 0) return context.l.today;
+    if (daysAgo == 1) return context.l.yesterday;
+    // e.g. "Sat, Dec 19", "sob., 19 gru", "12月19日(土)"
+    return DateFormat.MMMEd(
+      Localizations.localeOf(context).toString(),
+    ).format(date);
   }
 }
 
@@ -116,7 +110,7 @@ class _SessionCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    '$time · $count task${count == 1 ? '' : 's'}',
+                    context.l.historyEntry(time, context.l.taskCount(count)),
                     style: TextStyle(fontSize: 13, color: context.mutedText),
                   ),
                 ],
@@ -124,7 +118,7 @@ class _SessionCard extends StatelessWidget {
             ),
             const SizedBox(width: 16),
             Text(
-              Duration(minutes: record.focusMinutes).pretty,
+              Duration(minutes: record.focusMinutes).pretty(context.l),
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w700,
@@ -150,9 +144,9 @@ class _EmptyHistory extends StatelessWidget {
         children: [
           Icon(Icons.history_rounded, size: 48, color: context.mutedText),
           const SizedBox(height: 16),
-          const Text(
-            'No sessions yet',
-            style: TextStyle(
+          Text(
+            context.l.noSessions,
+            style: const TextStyle(
               fontSize: 20,
               fontWeight: FontWeight.w700,
               letterSpacing: -0.3,
@@ -160,7 +154,7 @@ class _EmptyHistory extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            'Finished sessions show up here.',
+            context.l.noSessionsBody,
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 15, color: context.mutedText),
           ),

@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
+import '../l10n/l10n.dart';
 import 'package:flutter/services.dart';
 import '../extensions.dart';
 
-String _spoken(int value) => value == 1 ? 'Repeat once' : 'Repeat $value times';
+String _spoken(AppLocalizations l, int value) => l.repeatTimes(value);
 
 /// How many times to run the thing being repeated: a stepper, one row high.
 ///
@@ -56,7 +57,7 @@ class _RepeatPickerState extends State<RepeatPicker> {
         children: [
           _StepButton(
             icon: Icons.remove_rounded,
-            label: 'Repeat fewer times',
+            label: context.l.repeatFewer,
             onTap: fewer,
           ),
           Expanded(
@@ -64,7 +65,7 @@ class _RepeatPickerState extends State<RepeatPicker> {
               container: true,
               // Spoken as it changes, since focus stays on the button.
               liveRegion: true,
-              label: _spoken(_value),
+              label: _spoken(context.l, _value),
               onIncrease: more,
               onDecrease: fewer,
               excludeSemantics: true,
@@ -102,7 +103,7 @@ class _RepeatPickerState extends State<RepeatPicker> {
           ),
           _StepButton(
             icon: Icons.add_rounded,
-            label: 'Repeat more times',
+            label: context.l.repeatMore,
             onTap: more,
           ),
         ],

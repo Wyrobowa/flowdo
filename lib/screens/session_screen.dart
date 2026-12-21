@@ -1,5 +1,6 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
+import '../l10n/l10n.dart';
 import 'package:flutter/services.dart';
 import '../extensions.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -53,11 +54,11 @@ class _ActiveSession extends ConsumerWidget {
 
   final SessionState session;
 
-  String get _upNext {
+  String _upNext(AppLocalizations l) {
     final next = session.currentIndex + 1;
     return next < session.tasks.length
-        ? 'Next: ${session.tasks[next].title}'
-        : 'Last one, then you are done';
+        ? l.nextTask(session.tasks[next].title)
+        : l.lastTask;
   }
 
   @override
@@ -72,7 +73,7 @@ class _ActiveSession extends ConsumerWidget {
         automaticallyImplyLeading: false,
         centerTitle: true,
         title: Text(
-          isBreak ? 'Break' : 'Focus',
+          isBreak ? context.l.phaseBreak : context.l.phaseFocus,
           style: TextStyle(
             color: phaseColor,
             fontSize: 20,
@@ -130,11 +131,11 @@ class _ActiveSession extends ConsumerWidget {
                               ),
                               child: isBreak
                                   ? _PhaseHeading(
-                                      title: 'Time for a break',
+                                      title: context.l.timeForBreak,
                                       below: Padding(
                                         padding: const EdgeInsets.only(top: 6),
                                         child: Text(
-                                          _upNext,
+                                          _upNext(context.l),
                                           textAlign: TextAlign.center,
                                           maxLines: 2,
                                           overflow: TextOverflow.ellipsis,
@@ -171,7 +172,9 @@ class _ActiveSession extends ConsumerWidget {
                           color: phaseColor,
                           isRunning: session.isRunning,
                           countdownSeconds: countdownSeconds,
-                          phaseLabel: isBreak ? 'Break' : 'Focus',
+                          phaseLabel: isBreak
+                              ? context.l.phaseBreak
+                              : context.l.phaseFocus,
                         ),
                       ],
                     ),
@@ -224,7 +227,7 @@ class _DoneEarlyButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Semantics(
     button: true,
-    label: 'Mark done early',
+    label: context.l.markDoneEarly,
     onTap: onTap,
     excludeSemantics: true,
     child: TextButton.icon(
@@ -239,7 +242,7 @@ class _DoneEarlyButton extends StatelessWidget {
         ),
       ),
       icon: const Icon(Icons.check_rounded, size: 16),
-      label: const Text('Done early'),
+      label: Text(context.l.doneEarly),
     ),
   );
 }
@@ -262,23 +265,23 @@ class _TaskProgress extends StatelessWidget {
   /// Drawn and spoken from the same string, so the bars never say one thing
   /// and the screen reader another. The region excludes its own semantics, so
   /// the visible copy adds no second announcement.
-  String get _label {
-    final task = 'Task $currentInCycle of $tasksPerCycle';
+  String _label(AppLocalizations l) {
+    final task = l.taskProgress(currentInCycle, tasksPerCycle);
     return totalCycles > 1
-        ? 'Round $currentCycle of $totalCycles, $task'
+        ? l.roundProgress(currentCycle, totalCycles, task)
         : task;
   }
 
   @override
   Widget build(BuildContext context) => Semantics(
-    label: _label,
+    label: _label(context.l),
     excludeSemantics: true,
     child: Padding(
       padding: const EdgeInsets.symmetric(horizontal: 24),
       child: Column(
         children: [
           Text(
-            _label,
+            _label(context.l),
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 13,
@@ -420,18 +423,20 @@ class _CircularTimerState extends State<_CircularTimer>
     return h > 0 ? '$h:${two(m)}:${two(s)}' : '${two(m)}:${two(s)}';
   }
 
-  String get _spokenTime {
+  String _spokenTime(AppLocalizations l) {
     final h = widget.secondsRemaining ~/ 3600;
     final m = widget.secondsRemaining ~/ 60 % 60;
     final s = widget.secondsRemaining % 60;
     final parts = <String>[
-      if (h > 0) '$h hour${h == 1 ? '' : 's'}',
-      if (m > 0) '$m minute${m == 1 ? '' : 's'}',
-      if (s > 0) '$s second${s == 1 ? '' : 's'}',
+      if (h > 0) l.spokenHours(h),
+      if (m > 0) l.spokenMinutes(m),
+      if (s > 0) l.spokenSeconds(s),
     ];
-    if (parts.isEmpty) return 'Time up';
-    final remaining = '${parts.join(' ')} remaining';
-    return widget.isRunning ? remaining : '$remaining, paused';
+    if (parts.isEmpty) return l.timeUp;
+    final time = parts.join(' ');
+    return widget.isRunning
+        ? l.timeRemaining(time)
+        : l.timeRemainingPaused(time);
   }
 
   bool get _isCountdown =>
@@ -444,8 +449,8 @@ class _CircularTimerState extends State<_CircularTimer>
     final countdown = _isCountdown;
 
     return Semantics(
-      label: '${widget.phaseLabel} timer',
-      value: _spokenTime,
+      label: context.l.phaseTimer(widget.phaseLabel),
+      value: _spokenTime(context.l),
       // Announcing every tick would be unusable, so only the final seconds
       // are live; the rest is read on focus.
       liveRegion: countdown,
@@ -518,7 +523,7 @@ class _CircularTimerState extends State<_CircularTimer>
                 duration: const Duration(milliseconds: 200),
                 opacity: widget.isRunning ? 0 : 1,
                 child: Text(
-                  'Paused',
+                  context.l.paused,
                   style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w600,
@@ -604,7 +609,7 @@ class _Controls extends ConsumerWidget {
       children: [
         _ControlButton(
           icon: Icons.skip_next_rounded,
-          label: 'Skip',
+          label: context.l.skip,
           onTap: notifier.skip,
           outlined: true,
         ),
@@ -613,7 +618,7 @@ class _Controls extends ConsumerWidget {
           icon: session.isRunning
               ? Icons.pause_rounded
               : Icons.play_arrow_rounded,
-          label: session.isRunning ? 'Pause' : 'Resume',
+          label: session.isRunning ? context.l.pause : context.l.resume,
           onTap: notifier.togglePause,
           color: phaseColor,
           large: true,
@@ -621,7 +626,7 @@ class _Controls extends ConsumerWidget {
         const SizedBox(width: 24),
         _ControlButton(
           icon: Icons.stop_rounded,
-          label: 'Stop',
+          label: context.l.stop,
           onTap: () {
             final origin = session.origin;
             notifier.stop();
@@ -785,14 +790,14 @@ class _DoneScreenState extends State<_DoneScreen>
     super.dispose();
   }
 
-  String get _subtitle {
+  String _subtitle(AppLocalizations l) {
     if (widget.cycleCount > 1 && widget.tasksPerCycle == 1) {
-      return '${widget.cycleCount} rounds complete.\nGreat work!';
+      return l.roundsComplete(widget.cycleCount);
     }
     if (widget.cycleCount > 1) {
-      return '${widget.cycleCount} rounds, ${widget.tasksPerCycle} tasks each.\nGreat work!';
+      return l.roundsOfTasks(widget.cycleCount, widget.tasksPerCycle);
     }
-    return 'You finished ${widget.tasksPerCycle} task${widget.tasksPerCycle == 1 ? '' : 's'}.\nGreat work!';
+    return l.tasksFinished(widget.tasksPerCycle);
   }
 
   @override
@@ -826,9 +831,9 @@ class _DoneScreenState extends State<_DoneScreen>
                   ),
                 ),
                 const SizedBox(height: 28),
-                const Text(
-                  'Session complete!',
-                  style: TextStyle(
+                Text(
+                  context.l.sessionComplete,
+                  style: const TextStyle(
                     fontSize: 28,
                     fontWeight: FontWeight.w700,
                     letterSpacing: -0.6,
@@ -836,7 +841,7 @@ class _DoneScreenState extends State<_DoneScreen>
                 ),
                 const SizedBox(height: 10),
                 Text(
-                  _subtitle,
+                  _subtitle(context.l),
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 16,
@@ -856,7 +861,7 @@ class _DoneScreenState extends State<_DoneScreen>
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Text(
-                      '${widget.focused.pretty} focused',
+                      context.l.timeFocused(widget.focused.pretty(context.l)),
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w600,
@@ -873,7 +878,7 @@ class _DoneScreenState extends State<_DoneScreen>
                       ref.read(sessionProvider.notifier).stop();
                       context.go(widget.origin);
                     },
-                    child: const Text('Done'),
+                    child: Text(context.l.done),
                   ),
                 ),
               ],
