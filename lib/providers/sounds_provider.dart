@@ -23,5 +23,5 @@ class SoundsEnabledNotifier extends StateNotifier<bool> {
 
 final soundsEnabledProvider =
     StateNotifierProvider<SoundsEnabledNotifier, bool>(
-      (ref) => SoundsEnabledNotifier(),
-    );
+  (ref) => SoundsEnabledNotifier(),
+);

@@ -63,9 +63,15 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
       body: Center(
         child: AnimatedBuilder(
           animation: _spin,
-          builder: (_, child) =>
-              Transform.rotate(angle: -_spin.value * 2 * pi, child: child),
-          child: Image.asset('assets/app_icon.png', width: 120, height: 120),
+          builder: (_, child) => Transform.rotate(
+            angle: -_spin.value * 2 * pi,
+            child: child,
+          ),
+          child: Image.asset(
+            'assets/app_icon.png',
+            width: 120,
+            height: 120,
+          ),
         ),
       ),
     );

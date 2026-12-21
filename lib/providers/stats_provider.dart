@@ -28,23 +28,19 @@ class StatsState {
 /// The calendar day [time] falls on where the user is, as days since the epoch.
 int localDay(DateTime time) {
   final t = time.toLocal();
-  return DateTime.utc(
-    t.year,
-    t.month,
-    t.day,
-  ).difference(DateTime.utc(1970)).inDays;
+  return DateTime.utc(t.year, t.month, t.day)
+      .difference(DateTime.utc(1970))
+      .inDays;
 }
 
 class StatsNotifier extends StateNotifier<StatsState> {
   StatsNotifier()
-    : super(
-        const StatsState(
+      : super(const StatsState(
           totalSessions: 0,
           currentStreak: 0,
           lastSessionDay: 0,
           history: [],
-        ),
-      ) {
+        )) {
     _loading = _load().whenComplete(() => _loading = null);
   }
 
@@ -84,8 +80,8 @@ class StatsNotifier extends StateNotifier<StatsState> {
     final streak = last == today
         ? state.currentStreak
         : last == today - 1
-        ? state.currentStreak + 1
-        : 1;
+            ? state.currentStreak + 1
+            : 1;
     final total = state.totalSessions + 1;
 
     final record = SessionRecord(
