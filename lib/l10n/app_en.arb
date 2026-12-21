@@ -176,5 +176,9 @@
   "alertBreakBody": "Time for a break.",
   "alertNextTaskBody": "Moving to next task.",
   "alertBreakOver": "Break over!",
-  "alertBackToWork": "Back to work!"
+  "alertBackToWork": "Back to work!",
+
+  "language": "Language",
+  "languageSameAsPhone": "Same as phone",
+  "@languageSameAsPhone": {"description": "Language option: follow the phone's language"}
 }

@@ -12,6 +12,8 @@ import 'package:flowdo/main.dart';
 import 'package:flowdo/l10n/l10n.dart';
 import 'package:flowdo/models/task.dart';
 import 'package:flowdo/providers/defaults_provider.dart';
+import 'package:flowdo/providers/locale_provider.dart';
+import 'package:flowdo/router.dart';
 import 'package:flowdo/providers/session_provider.dart';
 import 'package:flowdo/screens/history_screen.dart';
 import 'package:flowdo/screens/home_screen.dart';
@@ -25,6 +27,27 @@ import 'package:flowdo/services/notification_service.dart';
 import 'package:flowdo/theme.dart';
 
 import 'support/notification_stub.dart';
+
+/// Hosts [child] in an app that follows [appLocaleProvider], as FlowdoApp
+/// does, without FlowdoApp's router.
+class _Host extends ConsumerWidget {
+  const _Host(this.child);
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => MaterialApp(
+    locale: ref.watch(appLocaleProvider),
+    localizationsDelegates: const [
+      AppLocalizations.delegate,
+      GlobalMaterialLocalizations.delegate,
+      GlobalWidgetsLocalizations.delegate,
+      GlobalCupertinoLocalizations.delegate,
+    ],
+    supportedLocales: appLocales,
+    home: child,
+  );
+}
 
 Set<String> _keys(String path) =>
     (jsonDecode(File(path).readAsStringSync()) as Map<String, dynamic>).keys
@@ -104,6 +127,71 @@ void main() {
       expect(Localizations.localeOf(context).languageCode, shown);
     });
   }
+
+  test('alerts use the language picked in the app over the phone\'s', () {
+    expect(deviceL10n(const Locale('ja')).alertBreakOver, '休憩終了！');
+  });
+
+  group('picking a language', () {
+    setUp(() async {
+      SharedPreferences.setMockInitialValues({});
+      await loadPreferences();
+      stubNotificationPlugin();
+      await NotificationService.init();
+    });
+
+    tearDown(clearNotificationStub);
+
+    testWidgets('on the first onboarding page switches the whole app', (
+      tester,
+    ) async {
+      addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+      tester.platformDispatcher.localesTestValue = const [Locale('en', 'US')];
+      await tester.pumpWidget(
+        const ProviderScope(child: _Host(OnboardingScreen())),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Focus without distraction'), findsOneWidget);
+
+      await tester.tap(find.text('English'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Deutsch'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Fokus ohne Ablenkung'), findsOneWidget);
+      expect(find.text('Deutsch'), findsOneWidget);
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getString('app_language'), 'de');
+    });
+
+    testWidgets('in Settings, and "same as phone" goes back to the phone', (
+      tester,
+    ) async {
+      addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+      tester.platformDispatcher.localesTestValue = const [Locale('fr', 'FR')];
+      SharedPreferences.setMockInitialValues({
+        'onboarding_done': true,
+        'app_language': 'pl',
+      });
+      await loadPreferences();
+      await tester.pumpWidget(const ProviderScope(child: FlowdoApp()));
+      router.go('/settings');
+      await tester.pumpAndSettle();
+
+      expect(find.text('Ustawienia'), findsOneWidget);
+      expect(find.text('Polski'), findsOneWidget);
+
+      await tester.tap(find.text('Język'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Jak w telefonie'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Réglages'), findsOneWidget);
+      expect(find.text('Comme le téléphone'), findsOneWidget);
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getString('app_language'), isNull);
+    });
+  });
 
   group('no screen overflows on a small phone', () {
     setUp(() async {

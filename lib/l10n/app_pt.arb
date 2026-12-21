@@ -132,5 +132,7 @@
   "alertBreakBody": "Hora da pausa.",
   "alertNextTaskBody": "Indo para a próxima tarefa.",
   "alertBreakOver": "Fim da pausa!",
-  "alertBackToWork": "De volta ao trabalho!"
+  "alertBackToWork": "De volta ao trabalho!",
+  "language": "Idioma",
+  "languageSameAsPhone": "Igual ao celular"
 }

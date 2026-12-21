@@ -538,4 +538,10 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get alertBackToWork => 'Wracamy do pracy!';
+
+  @override
+  String get language => 'Język';
+
+  @override
+  String get languageSameAsPhone => 'Jak w telefonie';
 }

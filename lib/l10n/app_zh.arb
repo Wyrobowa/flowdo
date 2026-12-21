@@ -132,5 +132,7 @@
   "alertBreakBody": "该休息了。",
   "alertNextTaskBody": "进入下一个任务。",
   "alertBreakOver": "休息结束！",
-  "alertBackToWork": "回去工作吧！"
+  "alertBackToWork": "回去工作吧！",
+  "language": "语言",
+  "languageSameAsPhone": "跟随手机"
 }

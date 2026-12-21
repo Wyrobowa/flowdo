@@ -132,5 +132,7 @@
   "alertBreakBody": "휴식할 시간입니다.",
   "alertNextTaskBody": "다음 할 일로 넘어갑니다.",
   "alertBreakOver": "휴식 끝!",
-  "alertBackToWork": "다시 일할 시간이에요!"
+  "alertBackToWork": "다시 일할 시간이에요!",
+  "language": "언어",
+  "languageSameAsPhone": "휴대폰과 같게"
 }

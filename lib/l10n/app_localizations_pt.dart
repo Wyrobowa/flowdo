@@ -526,4 +526,10 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get alertBackToWork => 'De volta ao trabalho!';
+
+  @override
+  String get language => 'Idioma';
+
+  @override
+  String get languageSameAsPhone => 'Igual ao celular';
 }

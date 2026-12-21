@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../l10n/l10n.dart';
 import '../models/task.dart';
 import '../providers/defaults_provider.dart';
+import '../providers/locale_provider.dart';
 import '../providers/notifications_provider.dart';
 import '../providers/sounds_provider.dart';
 import '../providers/stats_provider.dart';
@@ -90,6 +91,8 @@ class SessionNotifier extends StateNotifier<SessionState?> {
     // Also corrects the schedule when the stored setting loads after a session
     // has already started.
     _ref.listen(notificationsEnabledProvider, (_, _) => _scheduleAlerts());
+    // Alerts already handed to the OS carry their text; reword them.
+    _ref.listen(appLocaleProvider, (_, _) => _scheduleAlerts());
     SchedulerBinding.instance.addPostFrameCallback((_) async {
       try {
         await _restoreIfNeeded();
@@ -293,7 +296,7 @@ class SessionNotifier extends StateNotifier<SessionState?> {
   /// twin instead of doubling it.
   PhaseAlert _alertFor(SessionState s, DateTime at) {
     final isFocus = s.phase == SessionPhase.focus;
-    final l = deviceL10n();
+    final l = deviceL10n(_ref.read(appLocaleProvider));
     final task = l.alertTaskDone(s.currentTask?.title ?? l.alertTaskFallback);
     final (title, body) = switch (_following(s, 0).phase) {
       SessionPhase.done => (l.sessionComplete, l.alertSessionDoneBody),
