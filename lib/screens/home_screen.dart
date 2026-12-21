@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/l10n.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -37,21 +38,21 @@ class HomeScreen extends ConsumerWidget {
               ? null
               : IconButton(
                   icon: const Icon(Icons.arrow_back),
-                  tooltip: 'Back',
+                  tooltip: context.l.back,
                   onPressed: () => context.go(home),
                 ),
           titleSpacing: home == '/tasks' ? 20 : null,
-          title: const Text('Tasks & breaks'),
+          title: Text(context.l.tasksAndBreaks),
           actions: [
             if (doneCount > 0)
               TextButton.icon(
                 onPressed: () => ref.read(tasksProvider.notifier).resetDone(),
                 icon: const Icon(Icons.refresh, size: 18),
-                label: const Text('Reset'),
+                label: Text(context.l.reset),
               ),
             IconButton(
               icon: const Icon(Icons.settings_outlined),
-              tooltip: 'Settings',
+              tooltip: context.l.settings,
               onPressed: () => context.go('/settings'),
             ),
             const SizedBox(width: 4),
@@ -68,8 +69,9 @@ class HomeScreen extends ConsumerWidget {
                       // Room for the last card to scroll clear of the add button.
                       padding: const EdgeInsets.only(bottom: 88),
                       itemCount: tasks.length,
-                      onReorder: (oldIndex, newIndex) =>
-                          ref.read(tasksProvider.notifier).reorder(oldIndex, newIndex),
+                      onReorder: (oldIndex, newIndex) => ref
+                          .read(tasksProvider.notifier)
+                          .reorder(oldIndex, newIndex),
                       itemBuilder: (_, i) => TaskCard(
                         key: ValueKey(tasks[i].id),
                         task: tasks[i],
@@ -84,7 +86,7 @@ class HomeScreen extends ConsumerWidget {
             ? null
             : FloatingActionButton(
                 onPressed: () => _openAddTask(context),
-                tooltip: 'Add task',
+                tooltip: context.l.addTask,
                 child: const Icon(Icons.add_rounded),
               ),
         bottomNavigationBar: pending.isEmpty ? null : const _StartSessionBar(),
@@ -93,11 +95,11 @@ class HomeScreen extends ConsumerWidget {
   }
 
   void _openAddTask(BuildContext context) => showModalBottomSheet(
-        context: context,
-        isScrollControlled: true,
-        useSafeArea: true,
-        builder: (_) => const AddTaskSheet(),
-      );
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    builder: (_) => const AddTaskSheet(),
+  );
 }
 
 class _ProgressHeader extends StatelessWidget {
@@ -119,14 +121,19 @@ class _ProgressHeader extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                '$done of $total tasks done',
-                style: TextStyle(
-                  fontSize: 13,
-                  color: context.mutedText,
-                  fontWeight: FontWeight.w500,
+              Flexible(
+                child: Text(
+                  context.l.tasksDone(done, total),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: context.mutedText,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
               ),
+              const SizedBox(width: 12),
               Text(
                 '${(progress * 100).round()}%',
                 style: TextStyle(
@@ -171,9 +178,10 @@ class _StartSessionBarState extends ConsumerState<_StartSessionBar> {
   /// pass of the list included. A break runs after the last task too, so no
   /// task is left out of the sum.
   Duration _total(List<Task> pending) => Duration(
-        seconds: _cycles *
-            pending.fold(0, (sum, t) => sum + t.focusSeconds + t.breakSeconds),
-      );
+    seconds:
+        _cycles *
+        pending.fold(0, (sum, t) => sum + t.focusSeconds + t.breakSeconds),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -194,7 +202,7 @@ class _StartSessionBarState extends ConsumerState<_StartSessionBar> {
             children: [
               Expanded(
                 child: Text(
-                  'Repeat list',
+                  context.l.repeatList,
                   style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w600,
@@ -222,16 +230,21 @@ class _StartSessionBarState extends ConsumerState<_StartSessionBar> {
               final tasks = _cycles > 1
                   ? [for (var i = 0; i < _cycles; i++) ...pending]
                   : pending;
-              ref.read(sessionProvider.notifier).start(
-                tasks,
-                cycleSize: _cycles > 1 ? pending.length : 0,
-                origin: '/tasks',
-              );
+              ref
+                  .read(sessionProvider.notifier)
+                  .start(
+                    tasks,
+                    cycleSize: _cycles > 1 ? pending.length : 0,
+                    origin: '/tasks',
+                  );
               context.go('/session');
             },
             icon: const Icon(Icons.play_arrow_rounded),
             label: Text(
-              'Start session · ${pending.length} task${pending.length == 1 ? '' : 's'} · ${_total(pending).pretty}',
+              context.l.startSession(
+                context.l.taskCount(pending.length),
+                _total(pending).pretty(context.l),
+              ),
             ),
             style: FilledButton.styleFrom(backgroundColor: cs.primary),
           ),
@@ -264,13 +277,17 @@ class _EmptyState extends StatelessWidget {
               child: Icon(Icons.checklist_rounded, size: 36, color: cs.primary),
             ),
             const SizedBox(height: 20),
-            const Text(
-              'No tasks yet',
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, letterSpacing: -0.3),
+            Text(
+              context.l.noTasks,
+              style: const TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.w700,
+                letterSpacing: -0.3,
+              ),
             ),
             const SizedBox(height: 8),
             Text(
-              'Add tasks with custom focus time\nand breaks, then start your flow.',
+              context.l.noTasksBody,
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 14,
@@ -282,7 +299,7 @@ class _EmptyState extends StatelessWidget {
             FilledButton.icon(
               onPressed: onAdd,
               icon: const Icon(Icons.add),
-              label: const Text('Add first task'),
+              label: Text(context.l.addFirstTask),
             ),
           ],
         ),

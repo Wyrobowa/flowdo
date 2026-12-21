@@ -1,17 +1,18 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
+import 'l10n/app_localizations.dart';
 
 extension DurationFormat on Duration {
-  /// e.g. "25m", "1h 5m", "1m 30s", "90s"
-  String get pretty {
+  /// e.g. "25m", "1h 5m", "1m 30s", "90s", in the user's language.
+  String pretty(AppLocalizations l) {
     final h = inHours;
     final m = inMinutes.remainder(60);
     final s = inSeconds.remainder(60);
-    if (h > 0 && m > 0) return '${h}h ${m}m';
-    if (h > 0) return '${h}h';
-    if (s > 0 && m > 0) return '${m}m ${s}s';
-    if (s > 0) return '${s}s';
-    return '${m}m';
+    if (h > 0 && m > 0) return l.durHoursMinutes(h, m);
+    if (h > 0) return l.durHours(h);
+    if (s > 0 && m > 0) return l.durMinutesSeconds(m, s);
+    if (s > 0) return l.durSeconds(s);
+    return l.durMinutes(m);
   }
 }
 

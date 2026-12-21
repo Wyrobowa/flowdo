@@ -1,9 +1,23 @@
 import 'package:flutter/material.dart';
+import '../l10n/l10n.dart';
 import 'package:flutter/services.dart';
 import '../extensions.dart';
 
 const _units = [('h', 24), ('m', 60), ('s', 60)];
-const _spokenUnit = {'h': 'hours', 'm': 'minutes', 's': 'seconds'};
+
+/// How a screen reader says [value] of [unit].
+String _spoken(AppLocalizations l, String unit, int value) => switch (unit) {
+  'h' => l.spokenHours(value),
+  'm' => l.spokenMinutes(value),
+  _ => l.spokenSeconds(value),
+};
+
+/// The short unit printed beside a value, e.g. "m", "min", "分".
+String _glyph(AppLocalizations l, String unit) => switch (unit) {
+  'h' => l.unitHours,
+  'm' => l.unitMinutes,
+  _ => l.unitSeconds,
+};
 
 const _itemExtent = 36.0;
 // Three visible items; the open cell is exactly the wheel, with no chrome
@@ -65,11 +79,9 @@ class _DurationPickerState extends State<DurationPicker> {
     if (_values[_open!] == value) return;
     HapticFeedback.selectionClick();
     setState(() => _values[_open!] = value);
-    widget.onChanged(Duration(
-      hours: _values[0],
-      minutes: _values[1],
-      seconds: _values[2],
-    ));
+    widget.onChanged(
+      Duration(hours: _values[0], minutes: _values[1], seconds: _values[2]),
+    );
   }
 
   /// Backs the open cell's increase/decrease actions, so the wheel is operable
@@ -141,8 +153,8 @@ class _UnitTile extends StatelessWidget {
       // Only the open unit is selected, and an open unit is a wheel, so a tile
       // is always the unselected half of the pair.
       selected: false,
-      label: '$value ${_spokenUnit[unit] ?? unit}',
-      hint: 'Adjust',
+      label: _spoken(context.l, unit, value),
+      hint: context.l.adjust,
       // excludeSemantics drops the child's tap action, so re-declare it here.
       // Safe on a closed tile, which has no interactive children.
       onTap: onTap,
@@ -206,8 +218,8 @@ class _OpenUnit extends StatelessWidget {
       container: true,
       explicitChildNodes: true,
       selected: true,
-      label: '$value ${_spokenUnit[unit] ?? unit}',
-      hint: 'Swipe up or down to adjust',
+      label: _spoken(context.l, unit, value),
+      hint: context.l.swipeToAdjust,
       onIncrease: onIncrease,
       onDecrease: onDecrease,
       child: SizedBox(
@@ -292,29 +304,29 @@ class _Readout extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Row(
-        mainAxisSize: MainAxisSize.min,
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.baseline,
-        textBaseline: TextBaseline.alphabetic,
-        children: [
-          Text(
-            value.toString().padLeft(2, '0'),
-            style: TextStyle(
-              fontSize: fontSize,
-              fontWeight: FontWeight.w700,
-              letterSpacing: -0.5,
-              color: valueColor,
-            ),
-          ),
-          const SizedBox(width: 3),
-          Text(
-            unit,
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              color: unitColor,
-            ),
-          ),
-        ],
-      );
+    mainAxisSize: MainAxisSize.min,
+    mainAxisAlignment: MainAxisAlignment.center,
+    crossAxisAlignment: CrossAxisAlignment.baseline,
+    textBaseline: TextBaseline.alphabetic,
+    children: [
+      Text(
+        value.toString().padLeft(2, '0'),
+        style: TextStyle(
+          fontSize: fontSize,
+          fontWeight: FontWeight.w700,
+          letterSpacing: -0.5,
+          color: valueColor,
+        ),
+      ),
+      const SizedBox(width: 3),
+      Text(
+        _glyph(context.l, unit),
+        style: TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
+          color: unitColor,
+        ),
+      ),
+    ],
+  );
 }

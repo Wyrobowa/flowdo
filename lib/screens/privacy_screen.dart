@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/l10n.dart';
 import 'package:go_router/go_router.dart';
 import '../widgets/back_to.dart';
 
@@ -13,32 +14,32 @@ class PrivacyScreen extends StatelessWidget {
         appBar: AppBar(
           leading: IconButton(
             icon: const Icon(Icons.arrow_back),
-            tooltip: 'Back',
+            tooltip: context.l.back,
             onPressed: () => context.go('/settings'),
           ),
-          title: const Text('Privacy policy'),
+          title: Text(context.l.privacyPolicy),
         ),
         body: ListView(
           padding: const EdgeInsets.fromLTRB(24, 16, 24, 40),
           children: [
             _Section(
-              title: 'Data storage',
-              body:
-                  'All data stays on your device. Nothing is sent to any server or third party.',
+              title: context.l.privacyDataTitle,
+              body: context.l.privacyDataBody,
             ),
             _Section(
-              title: 'Notifications',
-              body:
-                  'Notifications are used only to alert you when timers end. No notification data is collected or shared.',
+              title: context.l.privacyNotificationsTitle,
+              body: context.l.privacyNotificationsBody,
             ),
             _Section(
-              title: 'Analytics',
-              body: 'None — no tracking, no analytics, no crash reporting.',
+              title: context.l.privacyAnalyticsTitle,
+              body: context.l.privacyAnalyticsBody,
             ),
             _Section(
-              title: 'Contact',
-              body: 'Questions or concerns? Email aniawyroba@gmail.com, or open '
-                  'an issue at github.com/Wyrobowa/flowdo/issues.',
+              title: context.l.privacyContactTitle,
+              body: context.l.privacyContactBody(
+                'aniawyroba@gmail.com',
+                'github.com/Wyrobowa/flowdo/issues',
+              ),
             ),
           ],
         ),
@@ -48,10 +49,7 @@ class PrivacyScreen extends StatelessWidget {
 }
 
 class _Section extends StatelessWidget {
-  const _Section({
-    required this.title,
-    required this.body,
-  });
+  const _Section({required this.title, required this.body});
 
   final String title;
   final String body;
@@ -66,10 +64,7 @@ class _Section extends StatelessWidget {
         children: [
           Text(
             title,
-            style: const TextStyle(
-              fontSize: 17,
-              fontWeight: FontWeight.w700,
-            ),
+            style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 8),
           // Selectable, so the contact details can be copied.

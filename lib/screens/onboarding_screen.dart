@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/l10n.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -18,23 +19,23 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   final _controller = PageController();
   int _page = 0;
 
-  static const _pages = [
+  static const _pageCount = 3;
+
+  static List<_PageData> _pagesFor(AppLocalizations l) => [
     _PageData(
       icon: Icons.timer_outlined,
-      title: 'Focus without distraction',
-      subtitle: 'Set your timer and get into flow. No interruptions, just work.',
+      title: l.onboardingFocusTitle,
+      subtitle: l.onboardingFocusBody,
     ),
     _PageData(
       icon: Icons.checklist_rounded,
-      title: 'Tasks & timed breaks',
-      subtitle:
-          'Build a task list with custom focus blocks and automatic breaks.',
+      title: l.onboardingTasksTitle,
+      subtitle: l.onboardingTasksBody,
     ),
     _PageData(
       icon: Icons.play_circle_outline_rounded,
-      title: 'Ready to flow?',
-      subtitle:
-          'Your sessions stay on your device. Nothing is tracked or shared.',
+      title: l.onboardingReadyTitle,
+      subtitle: l.onboardingReadyBody,
     ),
   ];
 
@@ -54,18 +55,16 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         context: context,
         barrierDismissible: false,
         builder: (ctx) => AlertDialog(
-          title: const Text('Stay on track'),
-          content: const Text(
-            'Get notified when your focus or break time ends.',
-          ),
+          title: Text(ctx.l.stayOnTrack),
+          content: Text(ctx.l.stayOnTrackBody),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(ctx).pop(false),
-              child: const Text('Not now'),
+              child: Text(ctx.l.notNow),
             ),
             FilledButton(
               onPressed: () => Navigator.of(ctx).pop(true),
-              child: const Text('Allow'),
+              child: Text(ctx.l.allow),
             ),
           ],
         ),
@@ -81,7 +80,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   }
 
   void _next() {
-    if (_page < _pages.length - 1) {
+    if (_page < _pageCount - 1) {
       _controller.nextPage(
         duration: const Duration(milliseconds: 300),
         curve: Curves.easeInOut,
@@ -94,7 +93,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final isLast = _page == _pages.length - 1;
+    final isLast = _page == _pageCount - 1;
 
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
@@ -105,9 +104,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               child: PageView.builder(
                 controller: _controller,
                 onPageChanged: (p) => setState(() => _page = p),
-                itemCount: _pages.length,
+                itemCount: _pageCount,
                 itemBuilder: (context, index) {
-                  final data = _pages[index];
+                  final data = _pagesFor(context.l)[index];
                   return Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 40),
                     child: Column(
@@ -154,11 +153,11 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               child: Column(
                 children: [
                   Semantics(
-                    label: 'Page ${_page + 1} of ${_pages.length}',
+                    label: context.l.pageOf(_page + 1, _pageCount),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: List.generate(
-                        _pages.length,
+                        _pageCount,
                         (i) => AnimatedContainer(
                           duration: const Duration(milliseconds: 250),
                           curve: Curves.easeOutCubic,
@@ -178,7 +177,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   const SizedBox(height: 32),
                   FilledButton(
                     onPressed: _next,
-                    child: Text(isLast ? 'Get started' : 'Continue'),
+                    child: Text(
+                      isLast ? context.l.getStarted : context.l.continueLabel,
+                    ),
                   ),
                 ],
               ),
