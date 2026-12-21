@@ -23,5 +23,5 @@ class NotificationsEnabledNotifier extends StateNotifier<bool> {
 
 final notificationsEnabledProvider =
     StateNotifierProvider<NotificationsEnabledNotifier, bool>(
-      (ref) => NotificationsEnabledNotifier(),
-    );
+  (ref) => NotificationsEnabledNotifier(),
+);

@@ -24,10 +24,7 @@ class TasksNotifier extends StateNotifier<List<Task>> {
 
   Future<void> _save() async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(
-      _key,
-      jsonEncode(state.map((t) => t.toJson()).toList()),
-    );
+    await prefs.setString(_key, jsonEncode(state.map((t) => t.toJson()).toList()));
   }
 
   void add(Task task) {
@@ -60,7 +57,9 @@ class TasksNotifier extends StateNotifier<List<Task>> {
   }
 
   void markDone(String id) {
-    state = [for (final t in state) t.id == id ? t.copyWith(isDone: true) : t];
+    state = [
+      for (final t in state) t.id == id ? t.copyWith(isDone: true) : t,
+    ];
     _save();
   }
 
