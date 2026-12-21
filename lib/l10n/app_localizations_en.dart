@@ -524,4 +524,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get alertBackToWork => 'Back to work!';
+
+  @override
+  String get language => 'Language';
+
+  @override
+  String get languageSameAsPhone => 'Same as phone';
 }

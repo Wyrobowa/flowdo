@@ -7,6 +7,7 @@ import '../extensions.dart';
 import '../providers/features_provider.dart';
 import '../providers/notifications_provider.dart';
 import '../services/notification_service.dart';
+import '../widgets/language_sheet.dart';
 
 class OnboardingScreen extends ConsumerStatefulWidget {
   const OnboardingScreen({super.key});
@@ -100,6 +101,23 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       body: SafeArea(
         child: Column(
           children: [
+            // Before anything else is read, so the rest can be read in the
+            // language the user wants rather than the phone's.
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: Padding(
+                padding: const EdgeInsetsDirectional.only(top: 4, end: 12),
+                child: TextButton.icon(
+                  onPressed: () => showLanguageSheet(context),
+                  icon: const Icon(Icons.language_rounded, size: 18),
+                  label: Text(languageName(Localizations.localeOf(context))),
+                  style: TextButton.styleFrom(
+                    foregroundColor: context.mutedText,
+                    minimumSize: const Size(48, 48),
+                  ),
+                ),
+              ),
+            ),
             Expanded(
               child: PageView.builder(
                 controller: _controller,

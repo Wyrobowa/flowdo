@@ -132,5 +132,7 @@
   "alertBreakBody": "Hora de descansar.",
   "alertNextTaskBody": "Pasamos a la siguiente tarea.",
   "alertBreakOver": "¡Se acabó el descanso!",
-  "alertBackToWork": "¡A trabajar!"
+  "alertBackToWork": "¡A trabajar!",
+  "language": "Idioma",
+  "languageSameAsPhone": "Igual que el móvil"
 }

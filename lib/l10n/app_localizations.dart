@@ -910,6 +910,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Back to work!'**
   String get alertBackToWork;
+
+  /// No description provided for @language.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get language;
+
+  /// Language option: follow the phone's language
+  ///
+  /// In en, this message translates to:
+  /// **'Same as phone'**
+  String get languageSameAsPhone;
 }
 
 class _AppLocalizationsDelegate

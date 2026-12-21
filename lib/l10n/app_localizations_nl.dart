@@ -526,4 +526,10 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get alertBackToWork => 'Weer aan het werk!';
+
+  @override
+  String get language => 'Taal';
+
+  @override
+  String get languageSameAsPhone => 'Zoals de telefoon';
 }

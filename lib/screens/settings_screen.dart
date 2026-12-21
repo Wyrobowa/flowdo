@@ -10,7 +10,9 @@ import '../providers/defaults_provider.dart';
 import '../providers/features_provider.dart';
 import '../providers/notifications_provider.dart';
 import '../providers/sounds_provider.dart';
+import '../providers/locale_provider.dart';
 import '../providers/theme_provider.dart';
+import '../widgets/language_sheet.dart';
 import '../widgets/duration_picker.dart';
 import '../services/notification_service.dart';
 
@@ -97,6 +99,16 @@ class SettingsScreen extends ConsumerWidget {
                     selected: {themeMode},
                     onSelectionChanged: (s) =>
                         ref.read(themeModeProvider.notifier).set(s.first),
+                  ),
+                  const SizedBox(height: 8),
+                  const _Divider(height: 1),
+                  _NavRow(
+                    label: context.l.language,
+                    value: switch (ref.watch(appLocaleProvider)) {
+                      null => context.l.languageSameAsPhone,
+                      final locale => languageName(locale),
+                    },
+                    onTap: () => showLanguageSheet(context),
                   ),
                 ],
               ),
@@ -377,10 +389,13 @@ class _ToggleRow extends StatelessWidget {
 }
 
 class _NavRow extends StatelessWidget {
-  const _NavRow({required this.label, required this.onTap});
+  const _NavRow({required this.label, required this.onTap, this.value});
 
   final String label;
   final VoidCallback onTap;
+
+  /// The current choice, shown muted before the chevron.
+  final String? value;
 
   @override
   Widget build(BuildContext context) {
@@ -401,6 +416,19 @@ class _NavRow extends StatelessWidget {
                 color: cs.onSurface,
               ),
             ),
+            const SizedBox(width: 12),
+            if (value != null)
+              Expanded(
+                child: Text(
+                  value!,
+                  textAlign: TextAlign.end,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 15, color: context.mutedText),
+                ),
+              )
+            else
+              const Spacer(),
             Icon(Icons.chevron_right, color: context.mutedText),
           ],
         ),

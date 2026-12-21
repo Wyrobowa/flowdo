@@ -492,4 +492,10 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get alertBackToWork => '回去工作吧！';
+
+  @override
+  String get language => '语言';
+
+  @override
+  String get languageSameAsPhone => '跟随手机';
 }

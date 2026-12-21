@@ -132,5 +132,7 @@
   "alertBreakBody": "休憩の時間です。",
   "alertNextTaskBody": "次のタスクに移ります。",
   "alertBreakOver": "休憩終了！",
-  "alertBackToWork": "作業に戻りましょう！"
+  "alertBackToWork": "作業に戻りましょう！",
+  "language": "言語",
+  "languageSameAsPhone": "端末と同じ"
 }

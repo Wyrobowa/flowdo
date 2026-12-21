@@ -494,4 +494,10 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get alertBackToWork => '다시 일할 시간이에요!';
+
+  @override
+  String get language => '언어';
+
+  @override
+  String get languageSameAsPhone => '휴대폰과 같게';
 }

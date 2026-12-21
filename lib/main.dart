@@ -4,6 +4,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'l10n/l10n.dart';
 import 'providers/defaults_provider.dart';
+import 'providers/locale_provider.dart';
 import 'providers/theme_provider.dart';
 import 'router.dart';
 import 'theme.dart';
@@ -30,6 +31,8 @@ class FlowdoApp extends ConsumerWidget {
         GlobalCupertinoLocalizations.delegate,
       ],
       supportedLocales: appLocales,
+      // Null follows the phone; set from the language picker.
+      locale: ref.watch(appLocaleProvider),
       theme: appTheme,
       darkTheme: darkTheme,
       themeMode: themeMode,

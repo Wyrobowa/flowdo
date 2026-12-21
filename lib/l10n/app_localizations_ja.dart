@@ -494,4 +494,10 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get alertBackToWork => '作業に戻りましょう！';
+
+  @override
+  String get language => '言語';
+
+  @override
+  String get languageSameAsPhone => '端末と同じ';
 }

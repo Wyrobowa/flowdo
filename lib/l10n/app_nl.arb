@@ -132,5 +132,7 @@
   "alertBreakBody": "Tijd voor een pauze.",
   "alertNextTaskBody": "Door naar de volgende taak.",
   "alertBreakOver": "Pauze voorbij!",
-  "alertBackToWork": "Weer aan het werk!"
+  "alertBackToWork": "Weer aan het werk!",
+  "language": "Taal",
+  "languageSameAsPhone": "Zoals de telefoon"
 }

@@ -204,6 +204,8 @@ void main() {
 
       // Move the focus default off 25m, one notch down the wheel.
       await pumpWith(tester, container, const SettingsScreen());
+      await tester.ensureVisible(find.text('25'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('25'));
       await tester.pumpAndSettle();
       await tester.drag(find.byType(ListWheelScrollView), const Offset(0, 72));
