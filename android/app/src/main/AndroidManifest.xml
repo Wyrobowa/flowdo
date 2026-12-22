@@ -2,9 +2,13 @@
     <!-- Lets the plugin reschedule pending phase-end alerts after a reboot. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <!-- A focus timer must fire on time, so alerts are scheduled as exact
-         alarms. Android 14+ denies this by default; Settings offers a way to
-         grant it, and scheduling falls back to inexact when it is missing. -->
-    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
+         alarms. Android 13+ has a permission for timer and alarm apps that is
+         granted on install; Google Play requires it to be declared in Play
+         Console. Android 12 only has the older one, which users can revoke, so
+         scheduling still falls back to inexact when it is missing. -->
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM"/>
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"
+        android:maxSdkVersion="32"/>
     <application
         android:label="Flowdo"
         android:name="${applicationName}"

@@ -437,7 +437,7 @@ class _NavRow extends StatelessWidget {
   }
 }
 
-/// Android 14+ denies exact alarms by default, which makes phase-end alerts
+/// On Android 12 the user can revoke exact alarms, which makes phase-end alerts
 /// land minutes late. Offers a way to grant it; hides itself everywhere else.
 class _ExactAlarmRow extends StatefulWidget {
   const _ExactAlarmRow({required this.visible});

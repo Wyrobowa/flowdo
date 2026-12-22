@@ -81,7 +81,7 @@ class NotificationService {
   }
 
   /// Whether alerts can be scheduled to fire at an exact time. Only ever false
-  /// on Android 12+, where the exact-alarm permission is granted separately.
+  /// on Android 12, where the user can revoke the exact-alarm permission.
   static Future<bool> canScheduleExact() async {
     if (kIsWeb) return false;
     final android = _android;
