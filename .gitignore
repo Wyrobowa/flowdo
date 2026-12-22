@@ -48,3 +48,8 @@ app.*.map.json
 android/key.properties
 **/*.jks
 **/*.keystore
+
+# Built app packages. They go to the stores, not into the repo.
+*.aab
+*.apk
+*.ipa

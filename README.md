@@ -152,3 +152,11 @@ you can no longer update the app on Play.
 With that in place, `flutter build appbundle --release` produces an upload-ready
 bundle. Without it the release build still signs with the debug keys, so
 `flutter run --release` works on a fresh clone.
+
+## License
+
+Copyright © 2026 Ania Wyroba. All rights reserved.
+
+The source is public so it can be read, not reused: no permission is given to
+copy, modify, or redistribute the code, the name, or the artwork. Third-party
+packages keep their own licenses.
