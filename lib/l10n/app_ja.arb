@@ -105,7 +105,7 @@
   "getStarted": "はじめる",
   "continueLabel": "次へ",
   "privacyDataTitle": "データの保存",
-  "privacyDataBody": "すべてのデータはデバイス内に保存されます。サーバーや第三者には送信されません。",
+  "privacyDataBody": "すべてのデータはデバイス内に保存されます。サーバーや第三者には送信されません。Google や iCloud でスマートフォンをバックアップすると、Flowdo のデータが含まれることがあります。",
   "privacyNotificationsTitle": "通知",
   "privacyNotificationsBody": "通知はタイマーの終了を知らせるためだけに使います。通知に関するデータは収集・共有しません。",
   "privacyAnalyticsTitle": "分析",

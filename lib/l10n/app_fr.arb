@@ -105,7 +105,7 @@
   "getStarted": "Commencer",
   "continueLabel": "Continuer",
   "privacyDataTitle": "Stockage des données",
-  "privacyDataBody": "Toutes les données restent sur votre appareil. Rien n'est envoyé à un serveur ni à des tiers.",
+  "privacyDataBody": "Toutes les données restent sur votre appareil. Rien n'est envoyé à un serveur ni à des tiers. Si vous sauvegardez votre téléphone avec Google ou iCloud, cette sauvegarde peut inclure vos données Flowdo.",
   "privacyNotificationsTitle": "Notifications",
   "privacyNotificationsBody": "Les notifications servent uniquement à signaler la fin des minuteurs. Aucune donnée n'est collectée ni partagée.",
   "privacyAnalyticsTitle": "Statistiques",

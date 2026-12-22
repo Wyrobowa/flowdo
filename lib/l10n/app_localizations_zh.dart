@@ -398,7 +398,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get privacyDataTitle => '数据存储';
 
   @override
-  String get privacyDataBody => '所有数据都保存在你的设备上，不会发送到任何服务器或第三方。';
+  String get privacyDataBody =>
+      '所有数据都保存在你的设备上，不会发送到任何服务器或第三方。如果你使用 Google 或 iCloud 备份手机，备份中可能包含 Flowdo 的数据。';
 
   @override
   String get privacyNotificationsTitle => '通知';

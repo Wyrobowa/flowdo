@@ -105,7 +105,7 @@
   "getStarted": "Começar",
   "continueLabel": "Continuar",
   "privacyDataTitle": "Armazenamento de dados",
-  "privacyDataBody": "Todos os dados ficam no seu aparelho. Nada é enviado a servidores ou terceiros.",
+  "privacyDataBody": "Todos os dados ficam no seu aparelho. Nada é enviado a servidores ou terceiros. Se você faz backup do celular no Google ou no iCloud, ele pode incluir seus dados do Flowdo.",
   "privacyNotificationsTitle": "Notificações",
   "privacyNotificationsBody": "As notificações servem apenas para avisar quando um timer termina. Nenhum dado é coletado ou compartilhado.",
   "privacyAnalyticsTitle": "Análises",

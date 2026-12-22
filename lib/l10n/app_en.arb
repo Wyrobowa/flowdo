@@ -144,7 +144,7 @@
   "continueLabel": "Continue",
 
   "privacyDataTitle": "Data storage",
-  "privacyDataBody": "All data stays on your device. Nothing is sent to any server or third party.",
+  "privacyDataBody": "All data stays on your device. Nothing is sent to any server or third party. If you back up your phone with Google or iCloud, that backup may include your Flowdo data.",
   "privacyNotificationsTitle": "Notifications",
   "privacyNotificationsBody": "Notifications are used only to alert you when timers end. No notification data is collected or shared.",
   "privacyAnalyticsTitle": "Analytics",
