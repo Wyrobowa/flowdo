@@ -399,7 +399,8 @@ class AppLocalizationsJa extends AppLocalizations {
   String get privacyDataTitle => 'データの保存';
 
   @override
-  String get privacyDataBody => 'すべてのデータはデバイス内に保存されます。サーバーや第三者には送信されません。';
+  String get privacyDataBody =>
+      'すべてのデータはデバイス内に保存されます。サーバーや第三者には送信されません。Google や iCloud でスマートフォンをバックアップすると、Flowdo のデータが含まれることがあります。';
 
   @override
   String get privacyNotificationsTitle => '通知';

@@ -105,7 +105,7 @@
   "getStarted": "Los geht's",
   "continueLabel": "Weiter",
   "privacyDataTitle": "Datenspeicherung",
-  "privacyDataBody": "Alle Daten bleiben auf deinem Gerät. Nichts wird an Server oder Dritte gesendet.",
+  "privacyDataBody": "Alle Daten bleiben auf deinem Gerät. Nichts wird an Server oder Dritte gesendet. Wenn du dein Handy mit Google oder iCloud sicherst, kann das Backup deine Flowdo-Daten enthalten.",
   "privacyNotificationsTitle": "Mitteilungen",
   "privacyNotificationsBody": "Mitteilungen dienen nur dazu, dich über das Ende eines Timers zu informieren. Es werden keine Daten dazu erfasst oder geteilt.",
   "privacyAnalyticsTitle": "Analyse",

@@ -105,7 +105,7 @@
   "getStarted": "开始使用",
   "continueLabel": "继续",
   "privacyDataTitle": "数据存储",
-  "privacyDataBody": "所有数据都保存在你的设备上，不会发送到任何服务器或第三方。",
+  "privacyDataBody": "所有数据都保存在你的设备上，不会发送到任何服务器或第三方。如果你使用 Google 或 iCloud 备份手机，备份中可能包含 Flowdo 的数据。",
   "privacyNotificationsTitle": "通知",
   "privacyNotificationsBody": "通知仅用于提醒计时结束，不会收集或分享任何通知数据。",
   "privacyAnalyticsTitle": "数据分析",

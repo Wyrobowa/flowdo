@@ -105,7 +105,7 @@
   "getStarted": "Zaczynamy",
   "continueLabel": "Dalej",
   "privacyDataTitle": "Przechowywanie danych",
-  "privacyDataBody": "Wszystkie dane zostają na urządzeniu. Nic nie jest wysyłane na serwer ani do podmiotów trzecich.",
+  "privacyDataBody": "Wszystkie dane zostają na urządzeniu. Nic nie jest wysyłane na serwer ani do podmiotów trzecich. Jeśli tworzysz kopię zapasową telefonu w Google lub iCloud, może ona zawierać dane Flowdo.",
   "privacyNotificationsTitle": "Powiadomienia",
   "privacyNotificationsBody": "Powiadomienia służą tylko do informowania o końcu minutnika. Żadne dane o powiadomieniach nie są zbierane ani udostępniane.",
   "privacyAnalyticsTitle": "Analityka",

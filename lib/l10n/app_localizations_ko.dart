@@ -399,7 +399,8 @@ class AppLocalizationsKo extends AppLocalizations {
   String get privacyDataTitle => '데이터 저장';
 
   @override
-  String get privacyDataBody => '모든 데이터는 기기에만 저장됩니다. 서버나 제3자에게 전송하지 않습니다.';
+  String get privacyDataBody =>
+      '모든 데이터는 기기에만 저장됩니다. 서버나 제3자에게 전송하지 않습니다. Google 또는 iCloud로 휴대폰을 백업하면 Flowdo 데이터가 포함될 수 있습니다.';
 
   @override
   String get privacyNotificationsTitle => '알림';

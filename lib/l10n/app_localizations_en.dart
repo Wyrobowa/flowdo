@@ -428,7 +428,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyDataBody =>
-      'All data stays on your device. Nothing is sent to any server or third party.';
+      'All data stays on your device. Nothing is sent to any server or third party. If you back up your phone with Google or iCloud, that backup may include your Flowdo data.';
 
   @override
   String get privacyNotificationsTitle => 'Notifications';
