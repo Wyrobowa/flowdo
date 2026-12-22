@@ -121,9 +121,11 @@ and call `sync()` to test anything that depends on time passing.
 
 **Android.** Scheduled notifications need the receivers and permissions declared
 in `android/app/src/main/AndroidManifest.xml`, and the build needs core library
-desugaring — both are already set up. Exact alarms are requested via
-`SCHEDULE_EXACT_ALARM`; when the user declines, scheduling falls back to inexact
-and Settings shows a row offering to grant it.
+desugaring — both are already set up. Exact alarms use
+`USE_EXACT_ALARM`, which Android 13+ grants to timer apps on install and Google
+Play requires you to declare in Play Console. Android 12 uses
+`SCHEDULE_EXACT_ALARM` instead; if the user revokes it, scheduling falls back to
+inexact and Settings shows a row offering to grant it.
 
 Release builds are signed from `android/key.properties` when that file exists,
 and fall back to the debug keys when it does not — see Release signing below.
