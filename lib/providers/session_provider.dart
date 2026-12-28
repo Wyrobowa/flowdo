@@ -91,6 +91,7 @@ class SessionNotifier extends StateNotifier<SessionState?> {
     // Also corrects the schedule when the stored setting loads after a session
     // has already started.
     _ref.listen(notificationsEnabledProvider, (_, _) => _scheduleAlerts());
+    _ref.listen(soundsEnabledProvider, (_, _) => _scheduleAlerts());
     // Alerts already handed to the OS carry their text; reword them.
     _ref.listen(appLocaleProvider, (_, _) => _scheduleAlerts());
     SchedulerBinding.instance.addPostFrameCallback((_) async {
@@ -311,6 +312,7 @@ class SessionNotifier extends StateNotifier<SessionState?> {
       title: title,
       body: body,
       at: at,
+      sound: _ref.read(soundsEnabledProvider),
     );
   }
 
