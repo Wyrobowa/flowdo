@@ -874,7 +874,10 @@ class _DoneScreenState extends State<_DoneScreen>
                 Consumer(
                   builder: (_, ref, _) => FilledButton(
                     onPressed: () {
-                      ref.read(tasksProvider.notifier).resetDone();
+                      // A quick timer has nothing to do with the task list.
+                      if (widget.origin == '/tasks') {
+                        ref.read(tasksProvider.notifier).resetDone();
+                      }
                       ref.read(sessionProvider.notifier).stop();
                       context.go(widget.origin);
                     },
