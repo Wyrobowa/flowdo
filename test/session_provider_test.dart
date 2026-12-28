@@ -1,6 +1,9 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -381,6 +384,38 @@ void main() {
       await pumpEventQueue();
 
       expect(notificationCalls.where((c) => c == 'zonedSchedule'), hasLength(5));
+      container.dispose();
+    });
+
+    test('alerts ring on iPhone unless sounds are off', () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      IOSFlutterLocalNotificationsPlugin.registerWith();
+      final rings = <Object?>[];
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(
+              const MethodChannel(
+                  'dexterous.com/flutter/local_notifications'), (call) async {
+        if (call.method == 'zonedSchedule') {
+          final arguments = call.arguments as Map;
+          rings.add((arguments['platformSpecifics'] as Map)['presentSound']);
+        }
+        return null;
+      });
+      SharedPreferences.setMockInitialValues({
+        'sounds_enabled': true,
+        'notifications_enabled': true,
+      });
+      final container = await _warmContainer();
+
+      container.read(sessionProvider.notifier).start([_task()]);
+      await pumpEventQueue();
+      expect(rings, [true, true]);
+
+      rings.clear();
+      await container.read(soundsEnabledProvider.notifier).set(false);
+      await pumpEventQueue();
+      expect(rings, [false, false]);
       container.dispose();
     });
 

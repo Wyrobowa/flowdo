@@ -10,12 +10,16 @@ class PhaseAlert {
     required this.title,
     required this.body,
     required this.at,
+    this.sound = true,
   });
 
   final int id;
   final String title;
   final String body;
   final DateTime at;
+
+  /// Whether it may ring on iPhone. Android decides that per channel.
+  final bool sound;
 }
 
 class NotificationService {
@@ -98,16 +102,19 @@ class NotificationService {
     return await android.requestExactAlarmsPermission() ?? false;
   }
 
-  static const _details = NotificationDetails(
-    android: AndroidNotificationDetails(
-      'flowdo_timer',
-      'Flowdo Timer',
-      importance: Importance.high,
-      priority: Priority.high,
-    ),
-    iOS: DarwinNotificationDetails(),
-    macOS: DarwinNotificationDetails(),
-  );
+  /// [ringOnIPhone] is for scheduled alerts: iOS suspends the app, so it can't
+  /// play its own chime when they arrive. A Mac keeps it running.
+  static NotificationDetails _details({bool ringOnIPhone = false}) =>
+      NotificationDetails(
+        android: const AndroidNotificationDetails(
+          'flowdo_timer',
+          'Flowdo Timer',
+          importance: Importance.high,
+          priority: Priority.high,
+        ),
+        iOS: DarwinNotificationDetails(presentSound: ringOnIPhone),
+        macOS: const DarwinNotificationDetails(),
+      );
 
   /// Shows [alert] now, in place of its scheduled twin.
   static Future<void> show(PhaseAlert alert) async {
@@ -117,7 +124,7 @@ class NotificationService {
       id: alert.id,
       title: alert.title,
       body: alert.body,
-      notificationDetails: _details,
+      notificationDetails: _details(),
     );
   }
 
@@ -150,7 +157,7 @@ class NotificationService {
             title: alert.title,
             body: alert.body,
             scheduledDate: tz.TZDateTime.from(alert.at, tz.local),
-            notificationDetails: _details,
+            notificationDetails: _details(ringOnIPhone: alert.sound),
             androidScheduleMode: mode,
           );
         }
