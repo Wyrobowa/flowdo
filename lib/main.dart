@@ -7,13 +7,28 @@ import 'providers/defaults_provider.dart';
 import 'providers/locale_provider.dart';
 import 'providers/theme_provider.dart';
 import 'router.dart';
+import 'screens/splash_screen.dart';
 import 'theme.dart';
 import 'widgets/compact_frame.dart';
 
 void main() async {
-  WidgetsFlutterBinding.ensureInitialized();
+  WidgetsFlutterBinding.ensureInitialized().addObserver(EarlyWidgetTap());
   await loadPreferences();
   runApp(const ProviderScope(child: FlowdoApp()));
+}
+
+/// Notices a tap on the home screen widget that arrives before the router is
+/// there to hear it. Android does that when it had closed the app in the
+/// background: it restores the app first and passes the tap on straight after.
+class EarlyWidgetTap with WidgetsBindingObserver {
+  @override
+  Future<bool> didPushRouteInformation(RouteInformation information) async {
+    if (!SplashScreen.finished && information.uri.path == widgetRoute.path) {
+      SplashScreen.widgetTapped = true;
+    }
+    // Leaves the link to the router, if it is listening.
+    return false;
+  }
 }
 
 class FlowdoApp extends ConsumerWidget {
