@@ -111,6 +111,7 @@ void main() {
 
     expect(shown.first['label'], 'Paused');
     expect(shown.first['time'], '08:30');
+    expect(shown.first['left'], 0.85);
     expect(shown.first['title'], 'Write');
     expect(shown.first.containsKey('endsAt'), isFalse);
     // The app forgets a session left alone for a day, and so does the widget.
