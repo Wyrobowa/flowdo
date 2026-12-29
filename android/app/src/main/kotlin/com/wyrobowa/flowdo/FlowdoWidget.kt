@@ -7,6 +7,10 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
 import android.net.Uri
 import android.os.Build
 import android.os.SystemClock
@@ -40,6 +44,11 @@ class FlowdoWidget : AppWidgetProvider() {
         private const val PREFS = "widget"
         private const val KEY = "moments"
 
+        /** The ring empties in about this many steps, but no more often than [MIN_STEP_MS]. */
+        private const val RING_STEPS = 60
+        private const val MIN_STEP_MS = 15_000L
+        private const val RING_PX = 360
+
         fun save(context: Context, json: String) {
             context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
                 .edit().putString(KEY, json).apply()
@@ -56,7 +65,8 @@ class FlowdoWidget : AppWidgetProvider() {
             val current = moments.lastOrNull { it.getLong("from") <= now } ?: moments.firstOrNull()
             manager.updateAppWidget(widget, draw(context, current, now))
 
-            val next = moments.map { it.getLong("from") }.firstOrNull { it > now }
+            val nextMoment = moments.map { it.getLong("from") }.firstOrNull { it > now }
+            val next = listOfNotNull(nextMoment, nextRingStep(current, now)).minOrNull()
             if (next == null) {
                 alarms(context).cancel(nextIntent(context))
             } else {
@@ -73,6 +83,48 @@ class FlowdoWidget : AppWidgetProvider() {
             } catch (_: JSONException) {
                 emptyList()
             }
+        }
+
+        /** When the ring has shrunk enough to redraw, or null if it stands still. */
+        private fun nextRingStep(moment: JSONObject?, now: Long): Long? {
+            val startedAt = moment?.optLong("startedAt") ?: 0L
+            val endsAt = moment?.optLong("endsAt") ?: 0L
+            if (startedAt <= 0 || endsAt <= now) return null
+            val step = maxOf((endsAt - startedAt) / RING_STEPS, MIN_STEP_MS)
+            return (now + step).takeIf { it < endsAt }
+        }
+
+        /** How much of the phase is left, from 1 down to 0. */
+        private fun left(moment: JSONObject?, now: Long): Float {
+            val startedAt = moment?.optLong("startedAt") ?: 0L
+            val endsAt = moment?.optLong("endsAt") ?: 0L
+            val left = if (endsAt > startedAt) {
+                (endsAt - now).toDouble() / (endsAt - startedAt)
+            } else {
+                moment?.optDouble("left", 1.0) ?: 1.0
+            }
+            return left.coerceIn(0.0, 1.0).toFloat()
+        }
+
+        /** White, for the layout to tint: that way it follows the dark theme. */
+        private fun ring(left: Float): Bitmap {
+            val bitmap = Bitmap.createBitmap(RING_PX, RING_PX, Bitmap.Config.ARGB_8888)
+            val canvas = Canvas(bitmap)
+            val line = RING_PX * 0.085f
+            val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                style = Paint.Style.STROKE
+                strokeWidth = line
+                strokeCap = Paint.Cap.ROUND
+            }
+            val edge = line / 2
+            val far = RING_PX - edge
+            paint.color = Color.argb(46, 255, 255, 255)
+            canvas.drawOval(edge, edge, far, far, paint)
+            if (left > 0) {
+                paint.color = Color.WHITE
+                canvas.drawArc(edge, edge, far, far, -90f, 360 * left, false, paint)
+            }
+            return bitmap
         }
 
         private fun draw(context: Context, moment: JSONObject?, now: Long): RemoteViews {
@@ -93,9 +145,22 @@ class FlowdoWidget : AppWidgetProvider() {
             show(R.id.widget_session, !idle)
             show(R.id.widget_focus, !idle && !isBreak)
             show(R.id.widget_break, !idle && isBreak)
+            show(R.id.widget_focus_ring, !isBreak)
+            show(R.id.widget_break_ring, isBreak)
             show(R.id.widget_countdown, running)
             show(R.id.widget_paused, !running)
             show(R.id.widget_title, title.isNotEmpty())
+            views.setInt(
+                R.id.widget_root,
+                "setBackgroundResource",
+                if (isBreak) R.drawable.widget_break_background else R.drawable.widget_focus_background,
+            )
+            if (!idle) {
+                views.setImageViewBitmap(
+                    if (isBreak) R.id.widget_break_ring else R.id.widget_focus_ring,
+                    ring(left(moment, now)),
+                )
+            }
             views.setTextViewText(R.id.widget_idle_label, label)
             views.setTextViewText(R.id.widget_focus, label)
             views.setTextViewText(R.id.widget_break, label)

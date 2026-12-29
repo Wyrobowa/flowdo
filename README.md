@@ -105,8 +105,9 @@ is suspended, and the two platforms cannot disagree.
 
 - **iOS** (17 and up) reads the list from the App Group
   `group.com.wyrobowa.flowdo`.
-- **Android** redraws at each phase end with an exact alarm that does not wake
-  the phone.
+- **Android** redraws at each phase end, and at small steps in between so the
+  ring empties, with an exact alarm that does not wake the phone. The time
+  itself counts down without any redraw.
 - A tap opens `flowdo://app/widget`, which `lib/router.dart` turns into the
   right screen. Test this in a release build on Android: debug builds accept
   links that release builds ignore.

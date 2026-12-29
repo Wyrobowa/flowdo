@@ -12,13 +12,15 @@ class WidgetMoment {
     required DateTime this.endsAt,
     required this.isBreak,
     this.title,
-  }) : time = null;
+  }) : time = null,
+       left = null;
 
-  /// Holds still at [time].
+  /// Holds still at [time], with [left] of the phase to go, from 1 down to 0.
   const WidgetMoment.paused({
     required this.from,
     required this.label,
     required String this.time,
+    required double this.left,
     required this.isBreak,
     this.title,
   }) : startedAt = null,
@@ -29,6 +31,7 @@ class WidgetMoment {
     : startedAt = null,
       endsAt = null,
       time = null,
+      left = null,
       isBreak = false,
       title = null;
 
@@ -38,6 +41,7 @@ class WidgetMoment {
   final DateTime? startedAt;
   final DateTime? endsAt;
   final String? time;
+  final double? left;
   final bool isBreak;
 
   Map<String, dynamic> toJson() => {
@@ -47,6 +51,7 @@ class WidgetMoment {
     'startedAt': ?startedAt?.millisecondsSinceEpoch,
     'endsAt': ?endsAt?.millisecondsSinceEpoch,
     'time': ?time,
+    'left': ?left,
     'isBreak': isBreak,
   };
 }

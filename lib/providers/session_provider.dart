@@ -377,6 +377,7 @@ class SessionNotifier extends StateNotifier<SessionState?> {
           label: l.paused,
           title: title(s) ?? label(s),
           time: _clock(s.secondsRemaining),
+          left: s.totalSeconds > 0 ? s.secondsRemaining / s.totalSeconds : 1,
           isBreak: s.phase == SessionPhase.breakTime,
         ),
       );
