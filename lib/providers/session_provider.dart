@@ -8,12 +8,14 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../l10n/l10n.dart';
 import '../models/task.dart';
 import '../providers/defaults_provider.dart';
+import '../providers/features_provider.dart';
 import '../providers/locale_provider.dart';
 import '../providers/notifications_provider.dart';
 import '../providers/sounds_provider.dart';
 import '../providers/stats_provider.dart';
 import '../services/notification_service.dart';
 import '../services/sound_service.dart';
+import '../services/widget_service.dart';
 
 enum SessionPhase { focus, breakTime, done }
 
@@ -83,6 +85,9 @@ const _onTime = Duration(seconds: 2);
 /// iOS keeps at most 64 pending notifications per app and drops the rest.
 const _maxScheduledAlerts = 60;
 
+/// How long a saved session can still be picked up again.
+const _keepFor = Duration(hours: 24);
+
 /// Where the engine reads the time. Tests override it to move the clock.
 final clockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
 
@@ -93,7 +98,8 @@ class SessionNotifier extends StateNotifier<SessionState?> {
     _ref.listen(notificationsEnabledProvider, (_, _) => _scheduleAlerts());
     _ref.listen(soundsEnabledProvider, (_, _) => _scheduleAlerts());
     // Alerts already handed to the OS carry their text; reword them.
-    _ref.listen(appLocaleProvider, (_, _) => _scheduleAlerts());
+    _ref.listen(appLocaleProvider, (_, _) => _handOver());
+    _ref.listen(featuresProvider, (_, _) => _updateWidget());
     SchedulerBinding.instance.addPostFrameCallback((_) async {
       try {
         await _restoreIfNeeded();
@@ -102,6 +108,8 @@ class SessionNotifier extends StateNotifier<SessionState?> {
         debugPrint('Could not restore the session: $e');
         await _clearPersisted();
       } finally {
+        // A restored session has already told the widget about itself.
+        if (mounted && state?.isRunning != true) _updateWidget();
         _restored.complete();
       }
     });
@@ -146,7 +154,7 @@ class SessionNotifier extends StateNotifier<SessionState?> {
       _timer?.cancel();
       _endsAt = null;
       state = s.copyWith(isRunning: false);
-      _scheduleAlerts();
+      _handOver();
       _persist();
     } else {
       _run(s.copyWith(isRunning: true));
@@ -176,13 +184,14 @@ class SessionNotifier extends StateNotifier<SessionState?> {
     NotificationService.cancelAll();
     _clearPersisted();
     state = null;
+    _updateWidget();
   }
 
   /// Runs [s] from now, its phase ending [SessionState.secondsRemaining] away.
   void _run(SessionState s) {
     _endsAt = _now().add(Duration(seconds: s.secondsRemaining));
     state = s;
-    _scheduleAlerts();
+    _handOver();
     _persist();
     _startTicking();
   }
@@ -236,7 +245,7 @@ class SessionNotifier extends StateNotifier<SessionState?> {
     _persist();
     // The alerts ahead are already with the OS, unless there were too many to
     // hand over at once.
-    if (_phasesLeft(s) >= _maxScheduledAlerts) _scheduleAlerts();
+    if (_phasesLeft(s) >= _maxScheduledAlerts) _handOver();
   }
 
   /// The start of the phase after [s], with [focused] seconds banked.
@@ -273,7 +282,7 @@ class SessionNotifier extends StateNotifier<SessionState?> {
     _timer?.cancel();
     _endsAt = null;
     state = done;
-    _scheduleAlerts();
+    _handOver();
     _ref.read(statsProvider.notifier).recordSession(done, completedAt);
     _clearPersisted();
   }
@@ -336,6 +345,81 @@ class SessionNotifier extends StateNotifier<SessionState?> {
     NotificationService.replaceScheduled(alerts);
   }
 
+  /// Tells everything outside the app what is ahead.
+  void _handOver() {
+    _scheduleAlerts();
+    _updateWidget();
+  }
+
+  /// Gives the home screen widget the phases ahead, ending in the idle look,
+  /// so it keeps up while the app is suspended.
+  void _updateWidget() {
+    final now = _now();
+    final l = deviceL10n(_ref.read(appLocaleProvider));
+    String label(SessionState s) =>
+        s.phase == SessionPhase.focus ? l.phaseFocus : l.phaseBreak;
+    // Quick timer calls its one task "Focus"; once is enough.
+    String? title(SessionState s) {
+      final title = s.currentTask?.title;
+      return s.phase == SessionPhase.focus && title != l.phaseFocus
+          ? title
+          : null;
+    }
+
+    final moments = <WidgetMoment>[];
+    var idleFrom = now;
+    var s = state;
+    var endsAt = _endsAt;
+    if (s != null && s.phase != SessionPhase.done && endsAt == null) {
+      moments.add(
+        WidgetMoment.paused(
+          from: now,
+          label: l.paused,
+          title: title(s) ?? label(s),
+          time: _clock(s.secondsRemaining),
+          isBreak: s.phase == SessionPhase.breakTime,
+        ),
+      );
+      idleFrom = now.add(_keepFor);
+    } else if (s != null && endsAt != null) {
+      var from = now;
+      while (s!.phase != SessionPhase.done &&
+          moments.length < _maxScheduledAlerts) {
+        moments.add(
+          WidgetMoment.running(
+            from: from,
+            label: label(s),
+            title: title(s),
+            startedAt: endsAt!.subtract(Duration(seconds: s.totalSeconds)),
+            endsAt: endsAt,
+            isBreak: s.phase == SessionPhase.breakTime,
+          ),
+        );
+        from = endsAt;
+        s = _following(s, 0);
+        endsAt = endsAt.add(Duration(seconds: s.secondsRemaining));
+      }
+      idleFrom = from;
+    }
+    moments.add(
+      WidgetMoment.idle(
+        from: idleFrom,
+        label: _ref.read(featuresProvider).timer
+            ? l.quickTimer
+            : l.tasksAndBreaks,
+      ),
+    );
+    WidgetService.update(moments);
+  }
+
+  /// 1:05:09 or 05:09, the way the phone's own countdowns read.
+  static String _clock(int seconds) {
+    String two(int n) => n.toString().padLeft(2, '0');
+    final h = seconds ~/ 3600;
+    final rest = '${two(seconds % 3600 ~/ 60)}:${two(seconds % 60)}';
+    return h > 0 ? '$h:$rest' : rest;
+  }
+
   void _notify(SessionState ended) {
     if (_ref.read(notificationsEnabledProvider)) {
       NotificationService.show(_alertFor(ended, _now()));
@@ -387,7 +471,7 @@ class SessionNotifier extends StateNotifier<SessionState?> {
     final index = data['currentIndex'] as int? ?? 0;
     if (savedAt == null ||
         index >= tasks.length ||
-        _now().difference(savedAt) > const Duration(hours: 24)) {
+        _now().difference(savedAt) > _keepFor) {
       await _clearPersisted();
       return;
     }
@@ -415,7 +499,7 @@ class SessionNotifier extends StateNotifier<SessionState?> {
         savedAt.add(Duration(seconds: remaining));
     _startTicking();
     sync();
-    _scheduleAlerts();
+    _handOver();
   }
 
   @override
