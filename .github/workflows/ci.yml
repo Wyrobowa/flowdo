@@ -45,7 +45,8 @@ jobs:
       - uses: actions/setup-java@v6
         with:
           distribution: 'temurin'
-          java-version: '17'
+          # Lint crashes on in_app_purchase_android under 17 (List.removeLast).
+          java-version: '21'
           cache: 'gradle'
 
       - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
