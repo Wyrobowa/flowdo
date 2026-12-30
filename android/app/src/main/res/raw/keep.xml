@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Only Dart code names this icon, so release builds would strip it as unused. -->
+<!-- Only Dart code names these, so release builds would strip them as unused. -->
 <resources xmlns:tools="http://schemas.android.com/tools"
-    tools:keep="@drawable/ic_notification" />
+    tools:keep="@drawable/ic_notification,@raw/focus_end,@raw/break_end,@raw/complete" />

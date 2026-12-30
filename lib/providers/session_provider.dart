@@ -2,6 +2,8 @@ import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:flutter/widgets.dart'
+    show AppLifecycleListener, AppLifecycleState;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -100,6 +102,7 @@ class SessionNotifier extends StateNotifier<SessionState?> {
     // Alerts already handed to the OS carry their text; reword them.
     _ref.listen(appLocaleProvider, (_, _) => _handOver());
     _ref.listen(featuresProvider, (_, _) => _updateWidget());
+    _lifecycle = AppLifecycleListener(onStateChange: _onLifecycle);
     SchedulerBinding.instance.addPostFrameCallback((_) async {
       try {
         await _restoreIfNeeded();
@@ -118,6 +121,10 @@ class SessionNotifier extends StateNotifier<SessionState?> {
   final Ref _ref;
   final _restored = Completer<void>();
   Timer? _timer;
+  late final AppLifecycleListener _lifecycle;
+
+  /// Whether the app is on screen, and so plays its own chimes.
+  bool _onScreen = _isOnScreen(SchedulerBinding.instance.lifecycleState);
 
   /// When the current phase ends. Null while paused and once the session is
   /// over, when [SessionState.secondsRemaining] is all there is to know.
@@ -127,6 +134,31 @@ class SessionNotifier extends StateNotifier<SessionState?> {
   Future<void> get restored => _restored.future;
 
   DateTime _now() => _ref.read(clockProvider)();
+
+  static bool _isOnScreen(AppLifecycleState? state) => switch (state) {
+    null || AppLifecycleState.resumed || AppLifecycleState.inactive => true,
+    _ => false,
+  };
+
+  void _onLifecycle(AppLifecycleState lifecycle) {
+    final onScreen = _isOnScreen(lifecycle);
+    if (onScreen == _onScreen) return;
+    _onScreen = onScreen;
+    // Android rings scheduled alerts even over the open app, so they carry a
+    // chime only while it is hidden. iOS makes that distinction by itself.
+    if (defaultTargetPlatform == TargetPlatform.android && _endsAt != null) {
+      _scheduleAlerts();
+    }
+  }
+
+  /// Whether the alerts scheduled with the OS announce the end of a phase, and
+  /// the app must keep quiet. A hidden app on a phone may be suspended at any
+  /// moment, and even before that iOS does not let it play.
+  bool get _leaveToOS =>
+      !_onScreen &&
+      (defaultTargetPlatform == TargetPlatform.android ||
+          defaultTargetPlatform == TargetPlatform.iOS) &&
+      _ref.read(notificationsEnabledProvider);
 
   /// [cycleSize] — how many tasks form one cycle. 0 means no looping.
   /// [origin] — the route to navigate back to when the session ends.
@@ -227,7 +259,7 @@ class SessionNotifier extends StateNotifier<SessionState?> {
     var s = from;
     var endsAt = endedAt;
     while (!endsAt.isAfter(now)) {
-      if (now.difference(endsAt) <= _onTime) {
+      if (now.difference(endsAt) <= _onTime && !_leaveToOS) {
         _playTransitionSound(s);
         _notify(s);
       }
@@ -288,15 +320,17 @@ class SessionNotifier extends StateNotifier<SessionState?> {
   }
 
   void _playTransitionSound(SessionState s) {
-    final next = _following(s, 0).phase;
-    _sound(switch (next) {
-      SessionPhase.done => SoundService.sessionComplete,
-      SessionPhase.breakTime => SoundService.focusEnd,
-      SessionPhase.focus =>
-        s.phase == SessionPhase.focus
-            ? SoundService.focusEnd
-            : SoundService.breakEnd,
+    _sound(switch (_chimeFor(s)) {
+      Chime.complete => SoundService.sessionComplete,
+      Chime.focusEnd => SoundService.focusEnd,
+      Chime.breakEnd => SoundService.breakEnd,
     });
+  }
+
+  /// What rings when the phase [s] is in comes to an end.
+  Chime _chimeFor(SessionState s) {
+    if (_following(s, 0).phase == SessionPhase.done) return Chime.complete;
+    return s.phase == SessionPhase.focus ? Chime.focusEnd : Chime.breakEnd;
   }
 
   int _phasesLeft(SessionState s) => (s.tasks.length - s.currentIndex) * 2;
@@ -316,12 +350,16 @@ class SessionNotifier extends StateNotifier<SessionState?> {
             ? (task, l.alertNextTaskBody)
             : (l.alertBreakOver, l.alertBackToWork),
     };
+    final ringsItself =
+        _onScreen && defaultTargetPlatform == TargetPlatform.android;
     return PhaseAlert(
       id: s.currentIndex * 2 + (isFocus ? 1 : 2),
       title: title,
       body: body,
       at: at,
-      sound: _ref.read(soundsEnabledProvider),
+      chime: _ref.read(soundsEnabledProvider) && !ringsItself
+          ? _chimeFor(s)
+          : null,
     );
   }
 
@@ -506,6 +544,7 @@ class SessionNotifier extends StateNotifier<SessionState?> {
   @override
   void dispose() {
     _timer?.cancel();
+    _lifecycle.dispose();
     super.dispose();
   }
 }
