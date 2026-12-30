@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../l10n/l10n.dart';
 import '../models/task.dart';
 import '../providers/defaults_provider.dart';
+import '../providers/extras_provider.dart';
 import '../providers/features_provider.dart';
 import '../providers/locale_provider.dart';
 import '../providers/notifications_provider.dart';
@@ -100,6 +101,7 @@ class SessionNotifier extends StateNotifier<SessionState?> {
     // Alerts already handed to the OS carry their text; reword them.
     _ref.listen(appLocaleProvider, (_, _) => _handOver());
     _ref.listen(featuresProvider, (_, _) => _updateWidget());
+    _ref.listen(extrasUnlockedProvider, (_, _) => _updateWidget());
     SchedulerBinding.instance.addPostFrameCallback((_) async {
       try {
         await _restoreIfNeeded();
@@ -352,10 +354,17 @@ class SessionNotifier extends StateNotifier<SessionState?> {
   }
 
   /// Gives the home screen widget the phases ahead, ending in the idle look,
-  /// so it keeps up while the app is suspended.
+  /// so it keeps up while the app is suspended. Without Extras it only says
+  /// where to get them.
   void _updateWidget() {
     final now = _now();
     final l = deviceL10n(_ref.read(appLocaleProvider));
+    if (!_ref.read(extrasUnlockedProvider)) {
+      WidgetService.update([
+        WidgetMoment.idle(from: now, label: l.widgetLocked),
+      ]);
+      return;
+    }
     String label(SessionState s) =>
         s.phase == SessionPhase.focus ? l.phaseFocus : l.phaseBreak;
     // Quick timer calls its one task "Focus"; once is enough.

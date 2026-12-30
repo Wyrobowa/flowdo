@@ -31,6 +31,7 @@ app opens straight into the remaining one.
   timer when nothing is running
 - Session history and a running streak
 - Light/dark/system themes, haptics throughout
+- Extras, a one-time purchase: the widget and three more colours
 - Onboarding flow and a privacy policy screen
 
 ## Getting started
@@ -111,6 +112,17 @@ is suspended, and the two platforms cannot disagree.
 - A tap opens `flowdo://app/widget`, which `lib/router.dart` turns into the
   right screen. Test this in a release build on Android: debug builds accept
   links that release builds ignore.
+
+### Extras
+
+`ExtrasNotifier` (`lib/providers/extras_provider.dart`) sells one product,
+`flowdo_extras`, a non-consumable (App Store Connect) or one-time product (Google
+Play). The price always comes from the store. There is no server: the store
+keeps the record, the phone remembers the answer, and every start asks the store
+again, which is also how the extras reach a new phone. A refund does not lock
+them again.
+
+Without Extras the widget only offers them, and the app stays amber.
 
 ## Testing notes
 

@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'providers/extras_provider.dart';
 import 'providers/features_provider.dart';
 import 'providers/session_provider.dart';
+import 'screens/extras_screen.dart';
 import 'screens/history_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/mode_select_screen.dart';
@@ -30,7 +32,9 @@ Page<void> _slide(GoRouterState state, Widget child) => CustomTransitionPage(
 
 /// Where a tap on the home screen widget leads: the session if one is on, else
 /// Quick timer, or the task list for someone who turned Quick timer off.
+/// Without Extras the widget only offers them, so that is where it leads.
 String widgetTarget(ProviderContainer container) {
+  if (!container.read(extrasUnlockedProvider)) return '/extras';
   final session = container.read(sessionProvider);
   if (session != null && session.phase != SessionPhase.done) return '/session';
   return container.read(featuresProvider).timer ? '/timer' : '/tasks';
@@ -57,6 +61,7 @@ final router = GoRouter(
     GoRoute(path: '/session', pageBuilder: (_, s) => _slide(s, const SessionScreen())),
     GoRoute(path: '/history', pageBuilder: (_, s) => _slide(s, const HistoryScreen())),
     GoRoute(path: '/onboarding', pageBuilder: (_, s) => _slide(s, const OnboardingScreen())),
+    GoRoute(path: '/extras', pageBuilder: (_, s) => _slide(s, const ExtrasScreen())),
     GoRoute(path: '/privacy', pageBuilder: (_, s) => _slide(s, const PrivacyScreen())),
   ],
 );

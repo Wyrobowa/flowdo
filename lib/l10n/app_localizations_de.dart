@@ -532,4 +532,82 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get languageSameAsPhone => 'Wie auf dem Gerät';
+
+  @override
+  String get extras => 'Extras';
+
+  @override
+  String get extrasUnlocked => 'Freigeschaltet';
+
+  @override
+  String get extrasOnce => 'Einmal zahlen und behalten. Kein Abo.';
+
+  @override
+  String get extrasWidgetTitle => 'Widget für den Startbildschirm';
+
+  @override
+  String get extrasWidgetBody => 'Sieh die Restzeit, ohne die App zu öffnen.';
+
+  @override
+  String get extrasWidgetNeedsIos => 'Benötigt iOS 17 oder neuer.';
+
+  @override
+  String get extrasColoursTitle => 'Farbthemen';
+
+  @override
+  String get extrasColoursBody => 'Violett, Rosa und Blau, hell und dunkel.';
+
+  @override
+  String get extrasThanks => 'Extras sind freigeschaltet. Danke!';
+
+  @override
+  String unlockFor(String price) {
+    return 'Freischalten für $price';
+  }
+
+  @override
+  String get restorePurchase => 'Kauf wiederherstellen';
+
+  @override
+  String get tryAgain => 'Erneut versuchen';
+
+  @override
+  String get storeUnavailable => 'Der Store ist gerade nicht erreichbar.';
+
+  @override
+  String get purchaseFailed =>
+      'Das hat nicht geklappt. Bitte versuche es erneut.';
+
+  @override
+  String get purchasePending =>
+      'Deine Zahlung wird noch bearbeitet. Danach werden die Extras freigeschaltet.';
+
+  @override
+  String get nothingToRestore =>
+      'Kein früherer Kauf in diesem Store-Konto gefunden.';
+
+  @override
+  String get widgetLocked => 'In Flowdo freischalten';
+
+  @override
+  String get colour => 'Farbe';
+
+  @override
+  String get colourAmber => 'Bernstein';
+
+  @override
+  String get colourViolet => 'Violett';
+
+  @override
+  String get colourRose => 'Rosa';
+
+  @override
+  String get colourBlue => 'Blau';
+
+  @override
+  String get privacyPurchasesTitle => 'Käufe';
+
+  @override
+  String get privacyPurchasesBody =>
+      'Apple oder Google wickelt die Zahlung für Extras ab. Flowdo fragt den Store auf deinem Telefon, ob du sie besitzt, und sieht deine Zahlungsdaten nie.';
 }

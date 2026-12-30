@@ -532,4 +532,81 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get languageSameAsPhone => 'Igual ao celular';
+
+  @override
+  String get extras => 'Extras';
+
+  @override
+  String get extrasUnlocked => 'Desbloqueado';
+
+  @override
+  String get extrasOnce => 'Pague uma vez e fique com eles. Sem assinatura.';
+
+  @override
+  String get extrasWidgetTitle => 'Widget da tela de início';
+
+  @override
+  String get extrasWidgetBody => 'Veja o tempo restante sem abrir o app.';
+
+  @override
+  String get extrasWidgetNeedsIos => 'Requer o iOS 17 ou mais recente.';
+
+  @override
+  String get extrasColoursTitle => 'Temas de cor';
+
+  @override
+  String get extrasColoursBody => 'Violeta, rosa e azul, no claro e no escuro.';
+
+  @override
+  String get extrasThanks => 'Os extras estão desbloqueados. Obrigado!';
+
+  @override
+  String unlockFor(String price) {
+    return 'Desbloquear por $price';
+  }
+
+  @override
+  String get restorePurchase => 'Restaurar compra';
+
+  @override
+  String get tryAgain => 'Tentar de novo';
+
+  @override
+  String get storeUnavailable => 'Não é possível acessar a loja agora.';
+
+  @override
+  String get purchaseFailed => 'Não deu certo. Tente de novo.';
+
+  @override
+  String get purchasePending =>
+      'Aguardando a confirmação do pagamento. Os extras serão desbloqueados em seguida.';
+
+  @override
+  String get nothingToRestore =>
+      'Nenhuma compra anterior encontrada nesta conta da loja.';
+
+  @override
+  String get widgetLocked => 'Desbloquear no Flowdo';
+
+  @override
+  String get colour => 'Cor';
+
+  @override
+  String get colourAmber => 'Âmbar';
+
+  @override
+  String get colourViolet => 'Violeta';
+
+  @override
+  String get colourRose => 'Rosa';
+
+  @override
+  String get colourBlue => 'Azul';
+
+  @override
+  String get privacyPurchasesTitle => 'Compras';
+
+  @override
+  String get privacyPurchasesBody =>
+      'A Apple ou o Google processa o pagamento dos extras. O Flowdo pergunta à loja do seu celular se você os tem e nunca vê seus dados de pagamento.';
 }

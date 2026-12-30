@@ -501,4 +501,79 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get languageSameAsPhone => '端末と同じ';
+
+  @override
+  String get extras => '追加機能';
+
+  @override
+  String get extrasUnlocked => '購入済み';
+
+  @override
+  String get extrasOnce => '一度の支払いでずっと使えます。定期購入ではありません。';
+
+  @override
+  String get extrasWidgetTitle => 'ホーム画面ウィジェット';
+
+  @override
+  String get extrasWidgetBody => 'アプリを開かずに残り時間を確認できます。';
+
+  @override
+  String get extrasWidgetNeedsIos => 'iOS 17以降が必要です。';
+
+  @override
+  String get extrasColoursTitle => 'カラーテーマ';
+
+  @override
+  String get extrasColoursBody => 'バイオレット、ローズ、ブルー。ライトとダークに対応。';
+
+  @override
+  String get extrasThanks => '追加機能が使えるようになりました。ありがとうございます！';
+
+  @override
+  String unlockFor(String price) {
+    return '$priceで購入';
+  }
+
+  @override
+  String get restorePurchase => '購入を復元';
+
+  @override
+  String get tryAgain => '再試行';
+
+  @override
+  String get storeUnavailable => '現在ストアに接続できません。';
+
+  @override
+  String get purchaseFailed => 'うまくいきませんでした。もう一度お試しください。';
+
+  @override
+  String get purchasePending => 'お支払いの確認を待っています。完了後すぐに使えるようになります。';
+
+  @override
+  String get nothingToRestore => 'このストアアカウントに以前の購入は見つかりませんでした。';
+
+  @override
+  String get widgetLocked => 'Flowdoで購入';
+
+  @override
+  String get colour => 'カラー';
+
+  @override
+  String get colourAmber => 'アンバー';
+
+  @override
+  String get colourViolet => 'バイオレット';
+
+  @override
+  String get colourRose => 'ローズ';
+
+  @override
+  String get colourBlue => 'ブルー';
+
+  @override
+  String get privacyPurchasesTitle => '購入';
+
+  @override
+  String get privacyPurchasesBody =>
+      '追加機能の支払いはAppleまたはGoogleが処理します。Flowdoは購入済みかどうかを端末のストアに確認するだけで、支払い情報を見ることはありません。';
 }

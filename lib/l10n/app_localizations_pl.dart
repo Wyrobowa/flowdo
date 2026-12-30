@@ -544,4 +544,83 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get languageSameAsPhone => 'Jak w telefonie';
+
+  @override
+  String get extras => 'Dodatki';
+
+  @override
+  String get extrasUnlocked => 'Odblokowane';
+
+  @override
+  String get extrasOnce => 'Płacisz raz i zostają z Tobą. Bez subskrypcji.';
+
+  @override
+  String get extrasWidgetTitle => 'Widżet na ekranie głównym';
+
+  @override
+  String get extrasWidgetBody =>
+      'Zobacz, ile czasu zostało, bez otwierania aplikacji.';
+
+  @override
+  String get extrasWidgetNeedsIos => 'Wymaga iOS 17 lub nowszego.';
+
+  @override
+  String get extrasColoursTitle => 'Motywy kolorystyczne';
+
+  @override
+  String get extrasColoursBody =>
+      'Fioletowy, różowy i niebieski, w wersji jasnej i ciemnej.';
+
+  @override
+  String get extrasThanks => 'Dodatki są odblokowane. Dziękujemy!';
+
+  @override
+  String unlockFor(String price) {
+    return 'Odblokuj za $price';
+  }
+
+  @override
+  String get restorePurchase => 'Przywróć zakup';
+
+  @override
+  String get tryAgain => 'Spróbuj ponownie';
+
+  @override
+  String get storeUnavailable => 'Nie można teraz połączyć się ze sklepem.';
+
+  @override
+  String get purchaseFailed => 'Nie udało się. Spróbuj ponownie.';
+
+  @override
+  String get purchasePending =>
+      'Czekamy na potwierdzenie płatności. Dodatki odblokują się zaraz potem.';
+
+  @override
+  String get nothingToRestore =>
+      'Nie znaleziono wcześniejszego zakupu na tym koncie w sklepie.';
+
+  @override
+  String get widgetLocked => 'Odblokuj we Flowdo';
+
+  @override
+  String get colour => 'Kolor';
+
+  @override
+  String get colourAmber => 'Bursztynowy';
+
+  @override
+  String get colourViolet => 'Fioletowy';
+
+  @override
+  String get colourRose => 'Różowy';
+
+  @override
+  String get colourBlue => 'Niebieski';
+
+  @override
+  String get privacyPurchasesTitle => 'Zakupy';
+
+  @override
+  String get privacyPurchasesBody =>
+      'Płatność za Dodatki obsługuje Apple lub Google. Flowdo pyta sklep w telefonie, czy je masz, i nigdy nie widzi danych płatności.';
 }

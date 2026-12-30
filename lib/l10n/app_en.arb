@@ -180,5 +180,32 @@
 
   "language": "Language",
   "languageSameAsPhone": "Same as phone",
-  "@languageSameAsPhone": {"description": "Language option: follow the phone's language"}
+  "@languageSameAsPhone": {"description": "Language option: follow the phone's language"},
+
+  "extras": "Extras",
+  "extrasUnlocked": "Unlocked",
+  "extrasOnce": "Pay once and keep them. No subscription.",
+  "extrasWidgetTitle": "Home screen widget",
+  "extrasWidgetBody": "See the time left without opening the app.",
+  "extrasWidgetNeedsIos": "Needs iOS 17 or newer.",
+  "extrasColoursTitle": "Colour themes",
+  "extrasColoursBody": "Violet, rose and blue, in light and dark.",
+  "extrasThanks": "Extras are unlocked. Thank you!",
+  "unlockFor": "Unlock for {price}",
+  "@unlockFor": {"description": "Button; the price comes from the store", "placeholders": {"price": {"type": "String"}}},
+  "restorePurchase": "Restore purchase",
+  "tryAgain": "Try again",
+  "storeUnavailable": "The store can't be reached right now.",
+  "purchaseFailed": "That didn't work. Please try again.",
+  "purchasePending": "Waiting for your payment to go through. Extras unlock right after.",
+  "nothingToRestore": "No earlier purchase found on this store account.",
+  "widgetLocked": "Unlock in Flowdo",
+  "@widgetLocked": {"description": "On the small home screen widget before Extras are bought; keep it short"},
+  "colour": "Colour",
+  "colourAmber": "Amber",
+  "colourViolet": "Violet",
+  "colourRose": "Rose",
+  "colourBlue": "Blue",
+  "privacyPurchasesTitle": "Purchases",
+  "privacyPurchasesBody": "Apple or Google handles the payment for Extras. Flowdo asks the store on your phone whether you own them, and never sees your payment details."
 }

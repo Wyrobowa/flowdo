@@ -23,6 +23,7 @@ void main() {
     SharedPreferences.setMockInitialValues({
       'sounds_enabled': false,
       'notifications_enabled': false,
+      'extras_unlocked': true,
     });
     await loadPreferences();
   });

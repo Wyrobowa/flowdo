@@ -532,4 +532,82 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get languageSameAsPhone => 'Come il telefono';
+
+  @override
+  String get extras => 'Extra';
+
+  @override
+  String get extrasUnlocked => 'Sbloccato';
+
+  @override
+  String get extrasOnce =>
+      'Paghi una volta e restano tuoi. Nessun abbonamento.';
+
+  @override
+  String get extrasWidgetTitle => 'Widget per la schermata Home';
+
+  @override
+  String get extrasWidgetBody => 'Guarda il tempo rimasto senza aprire l\'app.';
+
+  @override
+  String get extrasWidgetNeedsIos => 'Richiede iOS 17 o successivo.';
+
+  @override
+  String get extrasColoursTitle => 'Temi di colore';
+
+  @override
+  String get extrasColoursBody => 'Viola, rosa e blu, chiari e scuri.';
+
+  @override
+  String get extrasThanks => 'Gli extra sono sbloccati. Grazie!';
+
+  @override
+  String unlockFor(String price) {
+    return 'Sblocca a $price';
+  }
+
+  @override
+  String get restorePurchase => 'Ripristina acquisto';
+
+  @override
+  String get tryAgain => 'Riprova';
+
+  @override
+  String get storeUnavailable => 'Al momento lo store non è raggiungibile.';
+
+  @override
+  String get purchaseFailed => 'Non ha funzionato. Riprova.';
+
+  @override
+  String get purchasePending =>
+      'In attesa della conferma del pagamento. Gli extra si sbloccheranno subito dopo.';
+
+  @override
+  String get nothingToRestore =>
+      'Nessun acquisto precedente su questo account dello store.';
+
+  @override
+  String get widgetLocked => 'Sblocca in Flowdo';
+
+  @override
+  String get colour => 'Colore';
+
+  @override
+  String get colourAmber => 'Ambra';
+
+  @override
+  String get colourViolet => 'Viola';
+
+  @override
+  String get colourRose => 'Rosa';
+
+  @override
+  String get colourBlue => 'Blu';
+
+  @override
+  String get privacyPurchasesTitle => 'Acquisti';
+
+  @override
+  String get privacyPurchasesBody =>
+      'Apple o Google gestisce il pagamento degli extra. Flowdo chiede allo store del telefono se li possiedi e non vede mai i tuoi dati di pagamento.';
 }

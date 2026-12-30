@@ -501,4 +501,79 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get languageSameAsPhone => '휴대폰과 같게';
+
+  @override
+  String get extras => '추가 기능';
+
+  @override
+  String get extrasUnlocked => '잠금 해제됨';
+
+  @override
+  String get extrasOnce => '한 번만 결제하면 계속 쓸 수 있어요. 구독이 아닙니다.';
+
+  @override
+  String get extrasWidgetTitle => '홈 화면 위젯';
+
+  @override
+  String get extrasWidgetBody => '앱을 열지 않고 남은 시간을 확인하세요.';
+
+  @override
+  String get extrasWidgetNeedsIos => 'iOS 17 이상이 필요합니다.';
+
+  @override
+  String get extrasColoursTitle => '색상 테마';
+
+  @override
+  String get extrasColoursBody => '바이올렛, 로즈, 블루. 라이트와 다크 모두 지원.';
+
+  @override
+  String get extrasThanks => '추가 기능이 잠금 해제되었습니다. 감사합니다!';
+
+  @override
+  String unlockFor(String price) {
+    return '$price에 잠금 해제';
+  }
+
+  @override
+  String get restorePurchase => '구매 복원';
+
+  @override
+  String get tryAgain => '다시 시도';
+
+  @override
+  String get storeUnavailable => '지금은 스토어에 연결할 수 없습니다.';
+
+  @override
+  String get purchaseFailed => '문제가 발생했습니다. 다시 시도해 주세요.';
+
+  @override
+  String get purchasePending => '결제 확인을 기다리고 있습니다. 완료되면 바로 잠금 해제됩니다.';
+
+  @override
+  String get nothingToRestore => '이 스토어 계정에서 이전 구매를 찾을 수 없습니다.';
+
+  @override
+  String get widgetLocked => 'Flowdo에서 잠금 해제';
+
+  @override
+  String get colour => '색상';
+
+  @override
+  String get colourAmber => '앰버';
+
+  @override
+  String get colourViolet => '바이올렛';
+
+  @override
+  String get colourRose => '로즈';
+
+  @override
+  String get colourBlue => '블루';
+
+  @override
+  String get privacyPurchasesTitle => '구매';
+
+  @override
+  String get privacyPurchasesBody =>
+      '추가 기능의 결제는 Apple 또는 Google이 처리합니다. Flowdo는 구매 여부만 휴대전화의 스토어에 확인하며 결제 정보를 볼 수 없습니다.';
 }

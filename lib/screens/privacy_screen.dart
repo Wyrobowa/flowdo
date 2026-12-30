@@ -35,6 +35,10 @@ class PrivacyScreen extends StatelessWidget {
               body: context.l.privacyAnalyticsBody,
             ),
             _Section(
+              title: context.l.privacyPurchasesTitle,
+              body: context.l.privacyPurchasesBody,
+            ),
+            _Section(
               title: context.l.privacyContactTitle,
               body: context.l.privacyContactBody(
                 'aniawyroba@gmail.com',

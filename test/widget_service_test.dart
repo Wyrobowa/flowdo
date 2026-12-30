@@ -30,6 +30,7 @@ void main() {
     SharedPreferences.setMockInitialValues({
       'sounds_enabled': false,
       'notifications_enabled': false,
+      'extras_unlocked': true,
       ...stored,
     });
     await loadPreferences();
@@ -74,6 +75,14 @@ void main() {
     expect(shown.single['label'], 'Quick timer');
     expect(shown.single.containsKey('endsAt'), isFalse);
     expect(widgetTarget(container), '/timer');
+  });
+
+  test('only offers Extras until they are bought', () async {
+    await open({'extras_unlocked': false});
+    session().start(tasks);
+    expect(shown.single['label'], 'Unlock in Flowdo');
+    expect(shown.single.containsKey('endsAt'), isFalse);
+    expect(widgetTarget(container), '/extras');
   });
 
   test('offers the task list when Quick timer is off', () async {

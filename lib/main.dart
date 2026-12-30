@@ -1,20 +1,26 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'l10n/l10n.dart';
 import 'providers/defaults_provider.dart';
+import 'providers/extras_provider.dart';
 import 'providers/locale_provider.dart';
 import 'providers/theme_provider.dart';
 import 'router.dart';
 import 'screens/splash_screen.dart';
-import 'theme.dart';
 import 'widgets/compact_frame.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized().addObserver(EarlyWidgetTap());
   await loadPreferences();
-  runApp(const ProviderScope(child: FlowdoApp()));
+  final container = ProviderContainer();
+  unawaited(container.read(extrasProvider.notifier).connect());
+  runApp(
+    UncontrolledProviderScope(container: container, child: const FlowdoApp()),
+  );
 }
 
 /// Notices a tap on the home screen widget that arrives before the router is
@@ -37,6 +43,7 @@ class FlowdoApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final themeMode = ref.watch(themeModeProvider);
+    final palette = ref.watch(paletteProvider);
     return MaterialApp.router(
       title: 'Flowdo',
       localizationsDelegates: const [
@@ -48,8 +55,8 @@ class FlowdoApp extends ConsumerWidget {
       supportedLocales: appLocales,
       // Null follows the phone; set from the language picker.
       locale: ref.watch(appLocaleProvider),
-      theme: appTheme,
-      darkTheme: darkTheme,
+      theme: palette.light,
+      darkTheme: palette.dark,
       themeMode: themeMode,
       routerConfig: router,
       debugShowCheckedModeBanner: false,

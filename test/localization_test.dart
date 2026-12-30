@@ -12,9 +12,11 @@ import 'package:flowdo/main.dart';
 import 'package:flowdo/l10n/l10n.dart';
 import 'package:flowdo/models/task.dart';
 import 'package:flowdo/providers/defaults_provider.dart';
+import 'package:flowdo/providers/extras_provider.dart';
 import 'package:flowdo/providers/locale_provider.dart';
 import 'package:flowdo/router.dart';
 import 'package:flowdo/providers/session_provider.dart';
+import 'package:flowdo/screens/extras_screen.dart';
 import 'package:flowdo/screens/history_screen.dart';
 import 'package:flowdo/screens/home_screen.dart';
 import 'package:flowdo/screens/mode_select_screen.dart';
@@ -221,6 +223,7 @@ void main() {
       'settings': const SettingsScreen(),
       'history': const HistoryScreen(),
       'privacy': const PrivacyScreen(),
+      'extras': const ExtrasScreen(),
     };
 
     for (final locale in AppLocalizations.supportedLocales) {
@@ -231,7 +234,9 @@ void main() {
         addTearDown(tester.view.reset);
 
         for (final MapEntry(key: name, value: screen) in screens.entries) {
-          final container = ProviderContainer();
+          final container = ProviderContainer(
+            overrides: [storeProvider.overrideWithValue(null)],
+          );
           if (screen is SessionScreen) {
             container.read(sessionProvider.notifier).start([
               Task(title: 'Write the quarterly report', focusSeconds: 5400),
