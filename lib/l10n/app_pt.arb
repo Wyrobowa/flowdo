@@ -35,6 +35,8 @@
   "soundsDescription": "Tocar um som quando o foco ou a pausa terminar.",
   "enableNotifications": "Ativar notificações",
   "notificationsDescription": "Receba um alerta quando o foco ou a pausa terminar.",
+  "lockedCountdown": "Contagem com o celular bloqueado",
+  "lockedCountdownDescription": "Tocar os últimos segundos também em segundo plano ou com o celular bloqueado. Uma mensagem curta aparece a cada vez.",
   "notificationsBlocked": "As notificações estão bloqueadas — ative-as nos Ajustes do sistema.",
   "about": "Sobre",
   "sessionHistory": "Histórico de sessões",
@@ -133,6 +135,7 @@
   "alertNextTaskBody": "Indo para a próxima tarefa.",
   "alertBreakOver": "Fim da pausa!",
   "alertBackToWork": "De volta ao trabalho!",
+  "alertSecondsLeft": "Faltam {n} segundos",
   "language": "Idioma",
   "languageSameAsPhone": "Igual ao celular"
 }

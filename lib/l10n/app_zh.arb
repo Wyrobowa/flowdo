@@ -35,6 +35,8 @@
   "soundsDescription": "专注或休息结束时播放提示音。",
   "enableNotifications": "开启通知",
   "notificationsDescription": "专注或休息结束时提醒你。",
+  "lockedCountdown": "锁屏时倒计时",
+  "lockedCountdownDescription": "应用在后台或手机锁定时，也播放最后几秒的滴答声。每次会显示一条简短消息。",
   "notificationsBlocked": "通知已被阻止，请在系统设置中开启。",
   "about": "关于",
   "sessionHistory": "专注记录",
@@ -133,6 +135,7 @@
   "alertNextTaskBody": "进入下一个任务。",
   "alertBreakOver": "休息结束！",
   "alertBackToWork": "回去工作吧！",
+  "alertSecondsLeft": "还剩 {n} 秒",
   "language": "语言",
   "languageSameAsPhone": "跟随手机"
 }

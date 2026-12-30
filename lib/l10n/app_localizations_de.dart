@@ -160,6 +160,13 @@ class AppLocalizationsDe extends AppLocalizations {
       'Benachrichtigung, wenn Fokus- oder Pausenzeit endet.';
 
   @override
+  String get lockedCountdown => 'Countdown bei gesperrtem Handy';
+
+  @override
+  String get lockedCountdownDescription =>
+      'Die letzten Sekunden auch im Hintergrund und bei gesperrtem Handy ticken lassen. Dabei erscheint jedes Mal eine kurze Mitteilung.';
+
+  @override
   String get notificationsBlocked =>
       'Mitteilungen sind blockiert – aktiviere sie in den Systemeinstellungen.';
 
@@ -526,6 +533,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get alertBackToWork => 'Zurück an die Arbeit!';
+
+  @override
+  String alertSecondsLeft(int n) {
+    return 'Noch $n Sekunden';
+  }
 
   @override
   String get language => 'Sprache';

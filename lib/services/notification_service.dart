@@ -9,7 +9,11 @@ import 'package:timezone/data/latest.dart' as tz;
 enum Chime {
   focusEnd('focus_end', 'Focus ends'),
   breakEnd('break_end', 'Break ends'),
-  complete('complete', 'Session complete');
+  complete('complete', 'Session complete'),
+  countdown3('countdown_3', 'Countdown, 3 s'),
+  countdown5('countdown_5', 'Countdown, 5 s'),
+  countdown7('countdown_7', 'Countdown, 7 s'),
+  countdown10('countdown_10', 'Countdown, 10 s');
 
   const Chime(this.file, this.channelName);
 
@@ -17,9 +21,21 @@ enum Chime {
 
   /// Android ties a sound to a channel for good, so each chime has its own.
   final String channelName;
+
+  /// One tick a second for the last [seconds], in one of the lengths that
+  /// Settings offers.
+  static Chime countdown(int seconds) => switch (seconds) {
+    <= 3 => countdown3,
+    <= 5 => countdown5,
+    <= 7 => countdown7,
+    _ => countdown10,
+  };
 }
 
-/// An alert for the moment a phase ends.
+/// Countdown alerts have ids from here up, clear of those for phase ends.
+const _countdownIds = 1000000;
+
+/// An alert for the moment a phase ends, or for the countdown to it.
 class PhaseAlert {
   const PhaseAlert({
     required this.id,
@@ -27,7 +43,17 @@ class PhaseAlert {
     required this.body,
     required this.at,
     this.chime,
-  });
+  }) : countdown = null;
+
+  /// Ticks through the last [countdown] of the phase that [phaseId] ends.
+  const PhaseAlert.countdown({
+    required int phaseId,
+    required this.title,
+    required this.body,
+    required this.at,
+    required Duration this.countdown,
+    required Chime this.chime,
+  }) : id = _countdownIds + phaseId;
 
   final int id;
   final String title;
@@ -36,6 +62,9 @@ class PhaseAlert {
 
   /// What it rings with when it arrives by itself. Null for silence.
   final Chime? chime;
+
+  /// How long it counts down, or null for the end of a phase.
+  final Duration? countdown;
 }
 
 class NotificationService {
@@ -67,6 +96,7 @@ class NotificationService {
     );
     // Rang with the phone's default sound. Its sound cannot be changed.
     await _android?.deleteNotificationChannel(channelId: 'flowdo_timer');
+    await clearCountdowns();
   }
 
   static AndroidFlutterLocalNotificationsPlugin? get _android =>
@@ -122,21 +152,33 @@ class NotificationService {
 
   /// [chime] is for scheduled alerts: phones suspend the app, so it can't play
   /// the chime itself when they arrive. A Mac keeps it running.
-  static NotificationDetails _details([Chime? chime]) => NotificationDetails(
+  static NotificationDetails _details([Chime? chime, Duration? countdown]) =>
+      NotificationDetails(
         android: AndroidNotificationDetails(
           chime == null ? 'flowdo_silent' : 'flowdo_${chime.file}',
           chime?.channelName ?? 'Without sound',
           importance: Importance.high,
           priority: Priority.high,
+          // Android's category for timers. Without it, Android 15 and up mute
+          // a chime that follows closely on another, as after a countdown.
+          category: chime == null
+              ? null
+              : AndroidNotificationCategory.alarm,
           playSound: chime != null,
           sound: chime == null
               ? null
               : RawResourceAndroidNotificationSound(chime.file),
+          // Out of the way by the time the phase ends.
+          timeoutAfter: countdown?.inMilliseconds,
         ),
         // A named sound with presentSound off rings in the background only.
         // With the app open, it plays the chime itself.
         iOS: DarwinNotificationDetails(
           presentSound: false,
+          // The open app shows the countdown itself.
+          presentAlert: countdown == null,
+          presentBanner: countdown == null,
+          presentList: countdown == null,
           sound: chime == null ? null : '${chime.file}.wav',
         ),
         macOS: const DarwinNotificationDetails(),
@@ -184,7 +226,7 @@ class NotificationService {
             title: alert.title,
             body: alert.body,
             scheduledDate: tz.TZDateTime.from(alert.at, tz.local),
-            notificationDetails: _details(alert.chime),
+            notificationDetails: _details(alert.chime, alert.countdown),
             androidScheduleMode: mode,
           );
         }
@@ -194,6 +236,20 @@ class NotificationService {
         debugPrint('Could not schedule alerts: $e');
       }
     });
+  }
+
+  /// Takes away countdown messages that have arrived. iOS keeps them after the
+  /// phase is over.
+  static Future<void> clearCountdowns() async {
+    if (defaultTargetPlatform != TargetPlatform.iOS || kIsWeb) return;
+    try {
+      for (final shown in await _plugin.getActiveNotifications()) {
+        final id = shown.id;
+        if (id != null && id >= _countdownIds) await _plugin.cancel(id: id);
+      }
+    } catch (e) {
+      debugPrint('Could not clear countdowns: $e');
+    }
   }
 
   static Future<void> cancelAll() async {

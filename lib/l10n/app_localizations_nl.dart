@@ -160,6 +160,13 @@ class AppLocalizationsNl extends AppLocalizations {
       'Krijg een melding als je focus- of pauzetijd eindigt.';
 
   @override
+  String get lockedCountdown => 'Aftellen bij vergrendeling';
+
+  @override
+  String get lockedCountdownDescription =>
+      'Laat de laatste seconden ook tikken op de achtergrond of als je telefoon vergrendeld is. Er verschijnt telkens een korte melding.';
+
+  @override
   String get notificationsBlocked =>
       'Meldingen zijn geblokkeerd — zet ze aan in de systeeminstellingen.';
 
@@ -526,6 +533,11 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get alertBackToWork => 'Weer aan het werk!';
+
+  @override
+  String alertSecondsLeft(int n) {
+    return 'Nog $n seconden';
+  }
 
   @override
   String get language => 'Taal';

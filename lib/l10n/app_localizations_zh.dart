@@ -140,6 +140,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get notificationsDescription => '专注或休息结束时提醒你。';
 
   @override
+  String get lockedCountdown => '锁屏时倒计时';
+
+  @override
+  String get lockedCountdownDescription =>
+      '应用在后台或手机锁定时，也播放最后几秒的滴答声。每次会显示一条简短消息。';
+
+  @override
   String get notificationsBlocked => '通知已被阻止，请在系统设置中开启。';
 
   @override
@@ -493,6 +500,11 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get alertBackToWork => '回去工作吧！';
+
+  @override
+  String alertSecondsLeft(int n) {
+    return '还剩 $n 秒';
+  }
 
   @override
   String get language => '语言';

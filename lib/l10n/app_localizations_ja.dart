@@ -140,6 +140,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get notificationsDescription => '集中や休憩が終わったときに通知します。';
 
   @override
+  String get lockedCountdown => 'ロック中のカウントダウン';
+
+  @override
+  String get lockedCountdownDescription =>
+      'アプリが背面にあるときやロック中も、最後の数秒を音で知らせます。そのたびに短いメッセージが表示されます。';
+
+  @override
   String get notificationsBlocked => '通知がブロックされています。システム設定でオンにしてください。';
 
   @override
@@ -495,6 +502,11 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get alertBackToWork => '作業に戻りましょう！';
+
+  @override
+  String alertSecondsLeft(int n) {
+    return '残り$n秒';
+  }
 
   @override
   String get language => '言語';

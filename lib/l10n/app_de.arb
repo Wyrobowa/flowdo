@@ -35,6 +35,8 @@
   "soundsDescription": "Klang abspielen, wenn Fokus oder Pause endet.",
   "enableNotifications": "Mitteilungen aktivieren",
   "notificationsDescription": "Benachrichtigung, wenn Fokus- oder Pausenzeit endet.",
+  "lockedCountdown": "Countdown bei gesperrtem Handy",
+  "lockedCountdownDescription": "Die letzten Sekunden auch im Hintergrund und bei gesperrtem Handy ticken lassen. Dabei erscheint jedes Mal eine kurze Mitteilung.",
   "notificationsBlocked": "Mitteilungen sind blockiert – aktiviere sie in den Systemeinstellungen.",
   "about": "Info",
   "sessionHistory": "Sitzungsverlauf",
@@ -133,6 +135,7 @@
   "alertNextTaskBody": "Weiter zur nächsten Aufgabe.",
   "alertBreakOver": "Pause vorbei!",
   "alertBackToWork": "Zurück an die Arbeit!",
+  "alertSecondsLeft": "Noch {n} Sekunden",
   "language": "Sprache",
   "languageSameAsPhone": "Wie auf dem Gerät"
 }

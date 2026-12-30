@@ -35,6 +35,8 @@
   "soundsDescription": "Reproducir un aviso al terminar la concentración o el descanso.",
   "enableNotifications": "Activar notificaciones",
   "notificationsDescription": "Recibe un aviso cuando termine la concentración o el descanso.",
+  "lockedCountdown": "Cuenta atrás con el móvil bloqueado",
+  "lockedCountdownDescription": "Reproducir también los últimos segundos en segundo plano o con el móvil bloqueado. Cada vez aparece un mensaje breve.",
   "notificationsBlocked": "Las notificaciones están bloqueadas: actívalas en los Ajustes del sistema.",
   "about": "Acerca de",
   "sessionHistory": "Historial de sesiones",
@@ -133,6 +135,7 @@
   "alertNextTaskBody": "Pasamos a la siguiente tarea.",
   "alertBreakOver": "¡Se acabó el descanso!",
   "alertBackToWork": "¡A trabajar!",
+  "alertSecondsLeft": "Quedan {n} segundos",
   "language": "Idioma",
   "languageSameAsPhone": "Igual que el móvil"
 }

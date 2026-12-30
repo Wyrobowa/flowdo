@@ -11,6 +11,7 @@ import '../providers/features_provider.dart';
 import '../providers/notifications_provider.dart';
 import '../providers/sounds_provider.dart';
 import '../providers/locale_provider.dart';
+import '../providers/locked_countdown_provider.dart';
 import '../providers/theme_provider.dart';
 import '../widgets/language_sheet.dart';
 import '../widgets/duration_picker.dart';
@@ -196,6 +197,17 @@ class SettingsScreen extends ConsumerWidget {
                       ref.read(notificationsEnabledProvider.notifier).set(val);
                     },
                   ),
+                  // Needs both: the phone ticks by way of a notification.
+                  if (soundsEnabled && notifEnabled) ...[
+                    const _Divider(),
+                    _ToggleRow(
+                      label: context.l.lockedCountdown,
+                      description: context.l.lockedCountdownDescription,
+                      value: ref.watch(lockedCountdownProvider),
+                      onChanged: (val) =>
+                          ref.read(lockedCountdownProvider.notifier).set(val),
+                    ),
+                  ],
                   _ExactAlarmRow(visible: notifEnabled),
                 ],
               ),

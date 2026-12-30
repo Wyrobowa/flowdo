@@ -160,6 +160,13 @@ class AppLocalizationsFr extends AppLocalizations {
       'Être alerté à la fin de la concentration ou de la pause.';
 
   @override
+  String get lockedCountdown => 'Décompte téléphone verrouillé';
+
+  @override
+  String get lockedCountdownDescription =>
+      'Faire entendre les dernières secondes même en arrière-plan ou téléphone verrouillé. Un court message s\'affiche à chaque fois.';
+
+  @override
   String get notificationsBlocked =>
       'Les notifications sont bloquées — activez-les dans les Réglages du système.';
 
@@ -526,6 +533,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get alertBackToWork => 'Au travail !';
+
+  @override
+  String alertSecondsLeft(int n) {
+    return 'Plus que $n secondes';
+  }
 
   @override
   String get language => 'Langue';
