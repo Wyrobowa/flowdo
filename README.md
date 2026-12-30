@@ -21,13 +21,13 @@ app opens straight into the remaining one.
 ## Features
 
 - Circular countdown with a visual last-few-seconds warning (3–10 s, configurable)
-- Chimes at phase transitions, synthesised at runtime rather than shipped as
-  assets — `SoundService` generates the WAVs in Dart on first launch
+- Chimes at phase transitions, also with the app hidden or the phone locked.
+  `SoundService` generates the WAVs in Dart; see Chimes below
 - Local notifications when a focus block or break ends, scheduled so they fire
   with the app backgrounded
 - Sessions survive an app restart for up to 24 hours, resuming with the elapsed
   time already deducted
-- Home screen widget with the time left; tapping it opens the session, or Quick
+- Home screen and lock screen widgets with the time left; tapping it opens the session, or Quick
   timer when nothing is running
 - Session history and a running streak
 - Light/dark/system themes, haptics throughout
@@ -94,7 +94,17 @@ Other keys: `feature_timer`, `feature_tasks`, `theme_mode`, `default_focus_s`,
 `tasks_v1`, `stats_total`, `stats_streak`, `stats_last_day`, `session_history`,
 `onboarding_done`, `notification_prompted`.
 
-### Home screen widget
+### Chimes
+
+With the app open, it plays the chimes itself. Hidden or locked, it is suspended,
+so the scheduled alerts ring with the same sounds:
+
+- **iOS** finds them in `Library/Sounds`, where `SoundService` puts them.
+- **Android** needs them in the build, in `android/app/src/main/res/raw`. If you
+  change a chime in `SoundService`, replace its file there and give its channel a
+  new id, because a channel keeps its first sound for good.
+
+### Widgets
 
 The widget is native code outside the Flutter app: `ios/FlowdoWidget/` and
 `android/app/src/main/kotlin/com/wyrobowa/flowdo/FlowdoWidget.kt`. Neither knows
@@ -105,6 +115,8 @@ is suspended, and the two platforms cannot disagree.
 
 - **iOS** (17 and up) reads the list from the App Group
   `group.com.wyrobowa.flowdo`.
+- The lock screen sizes are iOS accessory widgets. Android shows the same widget
+  there, on versions that allow it.
 - **Android** redraws at each phase end, and at small steps in between so the
   ring empties, with an exact alarm that does not wake the phone. The time
   itself counts down without any redraw.

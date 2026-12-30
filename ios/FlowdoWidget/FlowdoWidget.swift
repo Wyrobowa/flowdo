@@ -193,13 +193,139 @@ struct FlowRing: View {
   }
 }
 
+/// The lock screen sizes. iOS picks the colours there, so an icon tells focus
+/// from break.
+struct LockScreenView: View {
+  let moment: Moment
+  @Environment(\.widgetFamily) private var family
+
+  var body: some View {
+    Group {
+      switch family {
+      case .accessoryInline: inline
+      case .accessoryRectangular: rectangular
+      default: circular
+      }
+    }
+    .containerBackground(.clear, for: .widget)
+    .widgetURL(URL(string: "flowdo://app/widget"))
+  }
+
+  /// The time left, or nil when nothing is on.
+  private var time: Text? {
+    if let countdown = moment.countdown {
+      return Text(timerInterval: countdown, countsDown: true)
+    }
+    return moment.time.map { Text($0) }
+  }
+
+  private var icon: Image {
+    if moment.countdown == nil { return Image(systemName: "pause.fill") }
+    return Image(systemName: moment.isBreak ? "cup.and.saucer.fill" : "timer")
+  }
+
+  @ViewBuilder private var progress: some View {
+    if let countdown = moment.countdown {
+      ProgressView(timerInterval: countdown, countsDown: true) {
+      } currentValueLabel: {
+      }
+    } else {
+      ProgressView(value: min(max(moment.left ?? 1, 0), 1))
+    }
+  }
+
+  @ViewBuilder private var inline: some View {
+    if let time {
+      Text("\(icon) \(moment.label) \(time)")
+    } else {
+      Text("\(Image(systemName: "timer")) \(moment.label)")
+    }
+  }
+
+  private var circular: some View {
+    ZStack {
+      AccessoryWidgetBackground()
+      if let time {
+        progress
+          .progressViewStyle(.circular)
+          .widgetAccentable()
+          .accessibilityHidden(true)
+        VStack(spacing: 0) {
+          icon
+            .font(.system(size: 10, weight: .semibold))
+            .accessibilityLabel(moment.label)
+          time
+            .font(.system(size: 15, weight: .semibold, design: .rounded))
+            .monospacedDigit()
+            .multilineTextAlignment(.center)
+            .lineLimit(1)
+            .minimumScaleFactor(0.5)
+        }
+        .padding(.horizontal, 9)
+      } else {
+        FlowRing()
+          .padding(12)
+          .widgetAccentable()
+          .accessibilityLabel(moment.label)
+      }
+    }
+  }
+
+  @ViewBuilder private var rectangular: some View {
+    if let time {
+      VStack(alignment: .leading, spacing: 1) {
+        HStack(spacing: 4) {
+          icon.accessibilityHidden(true)
+          Text(moment.title ?? moment.label)
+        }
+        .font(.system(.caption, design: .rounded, weight: .semibold))
+        .widgetAccentable()
+        time
+          .font(.system(.title2, design: .rounded, weight: .bold))
+          .monospacedDigit()
+        progress
+          .progressViewStyle(.linear)
+          .accessibilityHidden(true)
+      }
+      .lineLimit(1)
+      .minimumScaleFactor(0.7)
+      .frame(maxWidth: .infinity, alignment: .leading)
+    } else {
+      HStack(spacing: 8) {
+        FlowRing()
+          .frame(width: 32, height: 32)
+          .widgetAccentable()
+          .accessibilityHidden(true)
+        Text(moment.label)
+          .font(.system(.headline, design: .rounded))
+          .lineLimit(2)
+          .minimumScaleFactor(0.7)
+      }
+      .frame(maxWidth: .infinity, alignment: .leading)
+    }
+  }
+}
+
+struct EntryView: View {
+  let moment: Moment
+  @Environment(\.widgetFamily) private var family
+
+  var body: some View {
+    if family == .systemSmall {
+      FlowdoWidgetView(moment: moment)
+    } else {
+      LockScreenView(moment: moment)
+    }
+  }
+}
+
 @main
 struct FlowdoWidget: Widget {
   var body: some WidgetConfiguration {
     StaticConfiguration(kind: "FlowdoWidget", provider: Provider()) { entry in
-      FlowdoWidgetView(moment: entry.moment)
+      EntryView(moment: entry.moment)
     }
     .configurationDisplayName("Flowdo")
-    .supportedFamilies([.systemSmall])
+    .supportedFamilies([.systemSmall, .accessoryCircular, .accessoryRectangular, .accessoryInline])
   }
 }
