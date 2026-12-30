@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
@@ -387,7 +388,7 @@ void main() {
       container.dispose();
     });
 
-    test('alerts ring on iPhone unless sounds are off', () async {
+    test('alerts ring with their own chime on iPhone unless sounds are off', () async {
       debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
       addTearDown(() => debugDefaultTargetPlatformOverride = null);
       IOSFlutterLocalNotificationsPlugin.registerWith();
@@ -398,7 +399,7 @@ void main() {
                   'dexterous.com/flutter/local_notifications'), (call) async {
         if (call.method == 'zonedSchedule') {
           final arguments = call.arguments as Map;
-          rings.add((arguments['platformSpecifics'] as Map)['presentSound']);
+          rings.add((arguments['platformSpecifics'] as Map)['sound']);
         }
         return null;
       });
@@ -410,13 +411,76 @@ void main() {
 
       container.read(sessionProvider.notifier).start([_task()]);
       await pumpEventQueue();
-      expect(rings, [true, true]);
+      expect(rings, ['focus_end.wav', 'complete.wav']);
 
       rings.clear();
       await container.read(soundsEnabledProvider.notifier).set(false);
       await pumpEventQueue();
-      expect(rings, [false, false]);
+      expect(rings, [null, null]);
       container.dispose();
+    });
+
+    test('Android alerts ring only while the app is hidden', () async {
+      final channels = <Object?>[];
+      final shown = <Object?>[];
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(
+              const MethodChannel(
+                  'dexterous.com/flutter/local_notifications'), (call) async {
+        if (call.method == 'zonedSchedule') {
+          final arguments = call.arguments as Map;
+          channels.add((arguments['platformSpecifics'] as Map)['channelId']);
+        }
+        if (call.method == 'show') shown.add(call.arguments);
+        return call.method == 'canScheduleExactNotifications' ? true : null;
+      });
+      final binding = TestWidgetsFlutterBinding.ensureInitialized();
+      addTearDown(binding.resetInternalState);
+      SharedPreferences.setMockInitialValues({
+        'sounds_enabled': true,
+        'notifications_enabled': true,
+      });
+      var now = DateTime.now();
+      final container = ProviderContainer(
+        overrides: [clockProvider.overrideWithValue(() => now)],
+      );
+      container.read(soundsEnabledProvider);
+      container.read(notificationsEnabledProvider);
+      final notifier = container.read(sessionProvider.notifier);
+      await pumpEventQueue();
+
+      notifier.start([_task(focus: 60, brk: 30), _task(brk: 0)]);
+      await pumpEventQueue();
+      expect(channels, everyElement('flowdo_silent'));
+
+      channels.clear();
+      binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      await pumpEventQueue();
+      expect(channels, [
+        'flowdo_focus_end',
+        'flowdo_break_end',
+        'flowdo_complete',
+      ]);
+
+      // Still awake when focus ends: the scheduled alert is the one to ring.
+      now = now.add(const Duration(seconds: 60));
+      notifier.sync();
+      await pumpEventQueue();
+      expect(container.read(sessionProvider)!.phase, SessionPhase.breakTime);
+      expect(shown, isEmpty);
+
+      channels.clear();
+      binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await pumpEventQueue();
+      expect(channels, everyElement('flowdo_silent'));
+      container.dispose();
+    });
+
+    test('every chime ships with the Android app', () {
+      for (final chime in Chime.values) {
+        final file = 'android/app/src/main/res/raw/${chime.file}.wav';
+        expect(File(file).existsSync(), isTrue, reason: file);
+      }
     });
 
     test('a long session stays under the iOS limit of 64 pending', () async {

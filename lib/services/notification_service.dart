@@ -3,6 +3,22 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart' as tz;
 import 'package:timezone/data/latest.dart' as tz;
 
+/// The app's own sounds that an alert can ring with. Each is `<file>.wav`: in
+/// `Library/Sounds` on iPhone, written by `SoundService`, and in `res/raw` on
+/// Android.
+enum Chime {
+  focusEnd('focus_end', 'Focus ends'),
+  breakEnd('break_end', 'Break ends'),
+  complete('complete', 'Session complete');
+
+  const Chime(this.file, this.channelName);
+
+  final String file;
+
+  /// Android ties a sound to a channel for good, so each chime has its own.
+  final String channelName;
+}
+
 /// An alert for the moment a phase ends.
 class PhaseAlert {
   const PhaseAlert({
@@ -10,7 +26,7 @@ class PhaseAlert {
     required this.title,
     required this.body,
     required this.at,
-    this.sound = true,
+    this.chime,
   });
 
   final int id;
@@ -18,8 +34,8 @@ class PhaseAlert {
   final String body;
   final DateTime at;
 
-  /// Whether it may ring on iPhone. Android decides that per channel.
-  final bool sound;
+  /// What it rings with when it arrives by itself. Null for silence.
+  final Chime? chime;
 }
 
 class NotificationService {
@@ -49,6 +65,8 @@ class NotificationService {
         macOS: darwin,
       ),
     );
+    // Rang with the phone's default sound. Its sound cannot be changed.
+    await _android?.deleteNotificationChannel(channelId: 'flowdo_timer');
   }
 
   static AndroidFlutterLocalNotificationsPlugin? get _android =>
@@ -102,21 +120,30 @@ class NotificationService {
     return await android.requestExactAlarmsPermission() ?? false;
   }
 
-  /// [ringOnIPhone] is for scheduled alerts: iOS suspends the app, so it can't
-  /// play its own chime when they arrive. A Mac keeps it running.
-  static NotificationDetails _details({bool ringOnIPhone = false}) =>
-      NotificationDetails(
-        android: const AndroidNotificationDetails(
-          'flowdo_timer',
-          'Flowdo Timer',
+  /// [chime] is for scheduled alerts: phones suspend the app, so it can't play
+  /// the chime itself when they arrive. A Mac keeps it running.
+  static NotificationDetails _details([Chime? chime]) => NotificationDetails(
+        android: AndroidNotificationDetails(
+          chime == null ? 'flowdo_silent' : 'flowdo_${chime.file}',
+          chime?.channelName ?? 'Without sound',
           importance: Importance.high,
           priority: Priority.high,
+          playSound: chime != null,
+          sound: chime == null
+              ? null
+              : RawResourceAndroidNotificationSound(chime.file),
         ),
-        iOS: DarwinNotificationDetails(presentSound: ringOnIPhone),
+        // A named sound with presentSound off rings in the background only.
+        // With the app open, it plays the chime itself.
+        iOS: DarwinNotificationDetails(
+          presentSound: false,
+          sound: chime == null ? null : '${chime.file}.wav',
+        ),
         macOS: const DarwinNotificationDetails(),
       );
 
-  /// Shows [alert] now, in place of its scheduled twin.
+  /// Shows [alert] now, in place of its scheduled twin. Silent, as the app is
+  /// open and plays the chime itself.
   static Future<void> show(PhaseAlert alert) async {
     if (kIsWeb) return;
     await _plugin.cancel(id: alert.id);
@@ -157,7 +184,7 @@ class NotificationService {
             title: alert.title,
             body: alert.body,
             scheduledDate: tz.TZDateTime.from(alert.at, tz.local),
-            notificationDetails: _details(ringOnIPhone: alert.sound),
+            notificationDetails: _details(alert.chime),
             androidScheduleMode: mode,
           );
         }

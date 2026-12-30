@@ -2,6 +2,8 @@ import 'dart:io';
 import 'dart:math';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
+import 'package:path_provider/path_provider.dart';
+import 'notification_service.dart';
 
 class SoundService {
   SoundService._();
@@ -29,6 +31,23 @@ class SoundService {
     await Future.wait(
       _definitions.entries.map((e) => _write(e.key, e.value)),
     );
+    if (defaultTargetPlatform == TargetPlatform.iOS) await _shareWithIOS();
+  }
+
+  /// Puts the chimes where iOS looks for notification sounds, so alerts can
+  /// ring with them while the app is suspended.
+  static Future<void> _shareWithIOS() async {
+    try {
+      final library = await getLibraryDirectory();
+      final sounds = Directory('${library.path}/Sounds');
+      await sounds.create(recursive: true);
+      for (final chime in Chime.values) {
+        await File(_path(chime.file)).copy('${sounds.path}/${chime.file}.wav');
+      }
+    } catch (e) {
+      // Without them iOS falls back to its default sound.
+      debugPrint('Could not share the chimes: $e');
+    }
   }
 
   static String _path(String name) =>
