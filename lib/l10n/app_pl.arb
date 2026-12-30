@@ -35,6 +35,8 @@
   "soundsDescription": "Odtwarzaj dźwięk, gdy kończy się skupienie lub przerwa.",
   "enableNotifications": "Włącz powiadomienia",
   "notificationsDescription": "Otrzymuj powiadomienie, gdy kończy się czas skupienia lub przerwy.",
+  "lockedCountdown": "Odliczanie przy blokadzie",
+  "lockedCountdownDescription": "Odtwarzaj ostatnie tyknięcia także w tle i przy zablokowanym telefonie. Za każdym razem pojawi się krótka wiadomość.",
   "notificationsBlocked": "Powiadomienia są zablokowane — włącz je w Ustawieniach systemu.",
   "about": "Informacje",
   "sessionHistory": "Historia sesji",
@@ -133,6 +135,7 @@
   "alertNextTaskBody": "Przechodzimy do następnego zadania.",
   "alertBreakOver": "Koniec przerwy!",
   "alertBackToWork": "Wracamy do pracy!",
+  "alertSecondsLeft": "{n, plural, =1{Została 1 sekunda} few{Zostały {n} sekundy} many{Zostało {n} sekund} other{Zostało {n} sekundy}}",
   "language": "Język",
   "languageSameAsPhone": "Jak w telefonie"
 }

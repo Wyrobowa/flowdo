@@ -35,6 +35,8 @@
   "soundsDescription": "Riproduci un suono alla fine della concentrazione o della pausa.",
   "enableNotifications": "Attiva notifiche",
   "notificationsDescription": "Ricevi un avviso alla fine della concentrazione o della pausa.",
+  "lockedCountdown": "Conto alla rovescia a telefono bloccato",
+  "lockedCountdownDescription": "Riproduci gli ultimi secondi anche in background o a telefono bloccato. Ogni volta appare un breve messaggio.",
   "notificationsBlocked": "Le notifiche sono bloccate: attivale nelle Impostazioni di sistema.",
   "about": "Informazioni",
   "sessionHistory": "Cronologia sessioni",
@@ -133,6 +135,7 @@
   "alertNextTaskBody": "Passiamo all'attività successiva.",
   "alertBreakOver": "Pausa finita!",
   "alertBackToWork": "Torniamo al lavoro!",
+  "alertSecondsLeft": "Mancano {n} secondi",
   "language": "Lingua",
   "languageSameAsPhone": "Come il telefono"
 }

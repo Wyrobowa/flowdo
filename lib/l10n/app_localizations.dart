@@ -323,6 +323,18 @@ abstract class AppLocalizations {
   /// **'Get alerted when focus or break time ends.'**
   String get notificationsDescription;
 
+  /// No description provided for @lockedCountdown.
+  ///
+  /// In en, this message translates to:
+  /// **'Countdown when locked'**
+  String get lockedCountdown;
+
+  /// No description provided for @lockedCountdownDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Play the last ticks with the app hidden or the phone locked, too. Each time, a short message appears.'**
+  String get lockedCountdownDescription;
+
   /// No description provided for @notificationsBlocked.
   ///
   /// In en, this message translates to:
@@ -910,6 +922,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Back to work!'**
   String get alertBackToWork;
+
+  /// No description provided for @alertSecondsLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 second left} other{{n} seconds left}}'**
+  String alertSecondsLeft(int n);
 
   /// No description provided for @language.
   ///

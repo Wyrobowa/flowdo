@@ -90,7 +90,7 @@ to be restored and opens the session if there is one, paused or running. Anythin
 saved more than 24 hours ago is discarded.
 
 Other keys: `feature_timer`, `feature_tasks`, `theme_mode`, `default_focus_s`,
-`default_break_s`, `countdown_s`, `sounds_enabled`, `notifications_enabled`,
+`default_break_s`, `countdown_s`, `sounds_enabled`, `locked_countdown`, `notifications_enabled`,
 `tasks_v1`, `stats_total`, `stats_streak`, `stats_last_day`, `session_history`,
 `onboarding_done`, `notification_prompted`.
 
@@ -103,6 +103,10 @@ so the scheduled alerts ring with the same sounds:
 - **Android** needs them in the build, in `android/app/src/main/res/raw`. If you
   change a chime in `SoundService`, replace its file there and give its channel a
   new id, because a channel keeps its first sound for good.
+
+**Countdown when locked**, a switch in Settings that is off by default, adds an
+alert shortly before each phase ends. Its sound is all the ticks in one file. It
+halves how many phases fit under the 60-alert cap.
 
 ### Widgets
 

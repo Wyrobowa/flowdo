@@ -160,6 +160,13 @@ class AppLocalizationsPt extends AppLocalizations {
       'Receba um alerta quando o foco ou a pausa terminar.';
 
   @override
+  String get lockedCountdown => 'Contagem com o celular bloqueado';
+
+  @override
+  String get lockedCountdownDescription =>
+      'Tocar os últimos segundos também em segundo plano ou com o celular bloqueado. Uma mensagem curta aparece a cada vez.';
+
+  @override
   String get notificationsBlocked =>
       'As notificações estão bloqueadas — ative-as nos Ajustes do sistema.';
 
@@ -526,6 +533,11 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get alertBackToWork => 'De volta ao trabalho!';
+
+  @override
+  String alertSecondsLeft(int n) {
+    return 'Faltam $n segundos';
+  }
 
   @override
   String get language => 'Idioma';

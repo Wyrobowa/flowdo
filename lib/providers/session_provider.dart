@@ -12,6 +12,7 @@ import '../models/task.dart';
 import '../providers/defaults_provider.dart';
 import '../providers/features_provider.dart';
 import '../providers/locale_provider.dart';
+import '../providers/locked_countdown_provider.dart';
 import '../providers/notifications_provider.dart';
 import '../providers/sounds_provider.dart';
 import '../providers/stats_provider.dart';
@@ -99,6 +100,8 @@ class SessionNotifier extends StateNotifier<SessionState?> {
     // has already started.
     _ref.listen(notificationsEnabledProvider, (_, _) => _scheduleAlerts());
     _ref.listen(soundsEnabledProvider, (_, _) => _scheduleAlerts());
+    _ref.listen(lockedCountdownProvider, (_, _) => _scheduleAlerts());
+    _ref.listen(countdownSecondsProvider, (_, _) => _scheduleAlerts());
     // Alerts already handed to the OS carry their text; reword them.
     _ref.listen(appLocaleProvider, (_, _) => _handOver());
     _ref.listen(featuresProvider, (_, _) => _updateWidget());
@@ -144,6 +147,7 @@ class SessionNotifier extends StateNotifier<SessionState?> {
     final onScreen = _isOnScreen(lifecycle);
     if (onScreen == _onScreen) return;
     _onScreen = onScreen;
+    if (onScreen) NotificationService.clearCountdowns();
     // Android rings scheduled alerts even over the open app, so they carry a
     // chime only while it is hidden. iOS makes that distinction by itself.
     if (defaultTargetPlatform == TargetPlatform.android && _endsAt != null) {
@@ -249,7 +253,7 @@ class SessionNotifier extends StateNotifier<SessionState?> {
     final remaining = (left.inMilliseconds / 1000).ceil();
     if (remaining == s.secondsRemaining) return;
     state = s.copyWith(secondsRemaining: remaining);
-    if (remaining <= _ref.read(countdownSecondsProvider)) {
+    if (remaining <= _ref.read(countdownSecondsProvider) && !_leaveToOS) {
       _sound(SoundService.tick);
     }
   }
@@ -277,7 +281,8 @@ class SessionNotifier extends StateNotifier<SessionState?> {
     _persist();
     // The alerts ahead are already with the OS, unless there were too many to
     // hand over at once.
-    if (_phasesLeft(s) >= _maxScheduledAlerts) _handOver();
+    final perPhase = _countsDownLocked ? 2 : 1;
+    if (_phasesLeft(s) * perPhase >= _maxScheduledAlerts) _handOver();
   }
 
   /// The start of the phase after [s], with [focused] seconds banked.
@@ -323,7 +328,7 @@ class SessionNotifier extends StateNotifier<SessionState?> {
     _sound(switch (_chimeFor(s)) {
       Chime.complete => SoundService.sessionComplete,
       Chime.focusEnd => SoundService.focusEnd,
-      Chime.breakEnd => SoundService.breakEnd,
+      _ => SoundService.breakEnd,
     });
   }
 
@@ -363,6 +368,34 @@ class SessionNotifier extends StateNotifier<SessionState?> {
     );
   }
 
+  /// Whether the phone ticks through the last seconds for the suspended app.
+  bool get _countsDownLocked =>
+      _ref.read(lockedCountdownProvider) &&
+      _ref.read(soundsEnabledProvider) &&
+      _ref.read(notificationsEnabledProvider);
+
+  /// The countdown to [end], or null if there is none to play: the phase [s] is
+  /// in may be too short. Android would show it over the open app.
+  PhaseAlert? _countdownTo(PhaseAlert end, SessionState s) {
+    final seconds = _ref.read(countdownSecondsProvider);
+    if (!_countsDownLocked || s.totalSeconds <= seconds) return null;
+    if (_onScreen && defaultTargetPlatform == TargetPlatform.android) {
+      return null;
+    }
+    final l = deviceL10n(_ref.read(appLocaleProvider));
+    final countdown = Duration(seconds: seconds);
+    return PhaseAlert.countdown(
+      phaseId: end.id,
+      title: l.alertSecondsLeft(seconds),
+      body: s.phase == SessionPhase.focus
+          ? s.currentTask?.title ?? l.phaseFocus
+          : l.phaseBreak,
+      at: end.at.subtract(countdown),
+      countdown: countdown,
+      chime: Chime.countdown(seconds),
+    );
+  }
+
   /// Hands the OS an alert for every phase still ahead, so they arrive with the
   /// app suspended. Clears them instead when nothing is running or
   /// notifications are off.
@@ -375,7 +408,14 @@ class SessionNotifier extends StateNotifier<SessionState?> {
         _ref.read(notificationsEnabledProvider)) {
       while (s!.phase != SessionPhase.done &&
           alerts.length < _maxScheduledAlerts) {
-        alerts.add(_alertFor(s, endsAt!));
+        final end = _alertFor(s, endsAt!);
+        final countdown = _countdownTo(end, s);
+        if (countdown != null) {
+          // Never the countdown without the end it leads to.
+          if (alerts.length + 2 > _maxScheduledAlerts) break;
+          alerts.add(countdown);
+        }
+        alerts.add(end);
         s = _following(s, 0);
         endsAt = endsAt.add(Duration(seconds: s.secondsRemaining));
       }

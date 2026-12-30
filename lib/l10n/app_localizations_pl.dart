@@ -168,6 +168,13 @@ class AppLocalizationsPl extends AppLocalizations {
       'Otrzymuj powiadomienie, gdy kończy się czas skupienia lub przerwy.';
 
   @override
+  String get lockedCountdown => 'Odliczanie przy blokadzie';
+
+  @override
+  String get lockedCountdownDescription =>
+      'Odtwarzaj ostatnie tyknięcia także w tle i przy zablokowanym telefonie. Za każdym razem pojawi się krótka wiadomość.';
+
+  @override
   String get notificationsBlocked =>
       'Powiadomienia są zablokowane — włącz je w Ustawieniach systemu.';
 
@@ -538,6 +545,19 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get alertBackToWork => 'Wracamy do pracy!';
+
+  @override
+  String alertSecondsLeft(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Zostało $n sekundy',
+      many: 'Zostało $n sekund',
+      few: 'Zostały $n sekundy',
+      one: 'Została 1 sekunda',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get language => 'Język';

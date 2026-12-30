@@ -10,6 +10,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:flowdo/models/task.dart';
+import 'package:flowdo/providers/defaults_provider.dart';
+import 'package:flowdo/providers/locked_countdown_provider.dart';
 import 'package:flowdo/providers/notifications_provider.dart';
 import 'package:flowdo/providers/session_provider.dart';
 import 'package:flowdo/providers/sounds_provider.dart';
@@ -422,6 +424,7 @@ void main() {
 
     test('Android alerts ring only while the app is hidden', () async {
       final channels = <Object?>[];
+      final categories = <Object?>[];
       final shown = <Object?>[];
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
           .setMockMethodCallHandler(
@@ -430,6 +433,7 @@ void main() {
         if (call.method == 'zonedSchedule') {
           final arguments = call.arguments as Map;
           channels.add((arguments['platformSpecifics'] as Map)['channelId']);
+          categories.add((arguments['platformSpecifics'] as Map)['category']);
         }
         if (call.method == 'show') shown.add(call.arguments);
         return call.method == 'canScheduleExactNotifications' ? true : null;
@@ -462,6 +466,8 @@ void main() {
         'flowdo_complete',
       ]);
 
+      expect(categories.last, 'alarm');
+
       // Still awake when focus ends: the scheduled alert is the one to ring.
       now = now.add(const Duration(seconds: 60));
       notifier.sync();
@@ -474,6 +480,91 @@ void main() {
       await pumpEventQueue();
       expect(channels, everyElement('flowdo_silent'));
       container.dispose();
+    });
+
+    group('countdown when locked', () {
+      late List<Map> scheduled;
+
+      Future<ProviderContainer> start(List<Task> tasks) async {
+        debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+        addTearDown(() => debugDefaultTargetPlatformOverride = null);
+        IOSFlutterLocalNotificationsPlugin.registerWith();
+        scheduled = [];
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .setMockMethodCallHandler(
+                const MethodChannel(
+                    'dexterous.com/flutter/local_notifications'), (call) async {
+          if (call.method == 'zonedSchedule') scheduled.add(call.arguments);
+          return null;
+        });
+        SharedPreferences.setMockInitialValues({
+          'sounds_enabled': true,
+          'notifications_enabled': true,
+        });
+        final container = await _warmContainer();
+        container.read(lockedCountdownProvider);
+        await pumpEventQueue();
+        container.read(sessionProvider.notifier).start(tasks);
+        await pumpEventQueue(times: 400);
+        return container;
+      }
+
+      List<Object?> sounds() => [
+        for (final call in scheduled) (call['platformSpecifics'] as Map)['sound'],
+      ];
+
+      test('is off until switched on, then ticks before each end', () async {
+        final container = await start([_task()]);
+        expect(sounds(), ['focus_end.wav', 'complete.wav']);
+
+        scheduled.clear();
+        await container.read(lockedCountdownProvider.notifier).set(true);
+        await pumpEventQueue();
+        expect(sounds(), [
+          'countdown_5.wav',
+          'focus_end.wav',
+          'countdown_5.wav',
+          'complete.wav',
+        ]);
+        final times = [
+          for (final call in scheduled)
+            DateTime.parse(call['scheduledDateTime'] as String),
+        ];
+        expect(times[1].difference(times[0]).inSeconds, 5);
+        expect(scheduled.map((c) => c['id']).toSet(), hasLength(4));
+
+        scheduled.clear();
+        await container.read(countdownSecondsProvider.notifier).set(10);
+        await pumpEventQueue();
+        expect(sounds().first, 'countdown_10.wav');
+
+        // Without sounds there is nothing to tick with.
+        scheduled.clear();
+        await container.read(soundsEnabledProvider.notifier).set(false);
+        await pumpEventQueue();
+        expect(sounds(), [null, null]);
+        container.dispose();
+      });
+
+      test('leaves out phases that are too short', () async {
+        final container = await start([_task(focus: 60, brk: 4)]);
+        scheduled.clear();
+        await container.read(lockedCountdownProvider.notifier).set(true);
+        await pumpEventQueue();
+        expect(sounds(), ['countdown_5.wav', 'focus_end.wav', 'complete.wav']);
+        container.dispose();
+      });
+
+      test('stays under the iOS limit of 64 pending', () async {
+        final container =
+            await start([for (var i = 0; i < 60; i++) _task()]);
+        scheduled.clear();
+        await container.read(lockedCountdownProvider.notifier).set(true);
+        await pumpEventQueue(times: 400);
+        expect(scheduled, hasLength(60));
+        expect(sounds().last, isNot(startsWith('countdown')));
+        container.dispose();
+      });
     });
 
     test('every chime ships with the Android app', () {

@@ -35,6 +35,8 @@
   "soundsDescription": "Speel een belletje als focus of pauze eindigt.",
   "enableNotifications": "Meldingen aan",
   "notificationsDescription": "Krijg een melding als je focus- of pauzetijd eindigt.",
+  "lockedCountdown": "Aftellen bij vergrendeling",
+  "lockedCountdownDescription": "Laat de laatste seconden ook tikken op de achtergrond of als je telefoon vergrendeld is. Er verschijnt telkens een korte melding.",
   "notificationsBlocked": "Meldingen zijn geblokkeerd — zet ze aan in de systeeminstellingen.",
   "about": "Over",
   "sessionHistory": "Sessiegeschiedenis",
@@ -133,6 +135,7 @@
   "alertNextTaskBody": "Door naar de volgende taak.",
   "alertBreakOver": "Pauze voorbij!",
   "alertBackToWork": "Weer aan het werk!",
+  "alertSecondsLeft": "Nog {n} seconden",
   "language": "Taal",
   "languageSameAsPhone": "Zoals de telefoon"
 }

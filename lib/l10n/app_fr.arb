@@ -35,6 +35,8 @@
   "soundsDescription": "Jouer un carillon à la fin de la concentration ou de la pause.",
   "enableNotifications": "Activer les notifications",
   "notificationsDescription": "Être alerté à la fin de la concentration ou de la pause.",
+  "lockedCountdown": "Décompte téléphone verrouillé",
+  "lockedCountdownDescription": "Faire entendre les dernières secondes même en arrière-plan ou téléphone verrouillé. Un court message s'affiche à chaque fois.",
   "notificationsBlocked": "Les notifications sont bloquées — activez-les dans les Réglages du système.",
   "about": "À propos",
   "sessionHistory": "Historique des sessions",
@@ -133,6 +135,7 @@
   "alertNextTaskBody": "Passage à la tâche suivante.",
   "alertBreakOver": "Fin de la pause !",
   "alertBackToWork": "Au travail !",
+  "alertSecondsLeft": "Plus que {n} secondes",
   "language": "Langue",
   "languageSameAsPhone": "Comme le téléphone"
 }

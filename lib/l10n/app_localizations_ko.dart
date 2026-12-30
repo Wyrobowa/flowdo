@@ -140,6 +140,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get notificationsDescription => '집중이나 휴식 시간이 끝나면 알려 드립니다.';
 
   @override
+  String get lockedCountdown => '잠금 중 카운트다운';
+
+  @override
+  String get lockedCountdownDescription =>
+      '앱이 숨겨져 있거나 휴대폰이 잠겨 있어도 마지막 몇 초를 소리로 알립니다. 매번 짧은 메시지가 표시됩니다.';
+
+  @override
   String get notificationsBlocked => '알림이 차단되어 있습니다. 시스템 설정에서 켜 주세요.';
 
   @override
@@ -495,6 +502,11 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get alertBackToWork => '다시 일할 시간이에요!';
+
+  @override
+  String alertSecondsLeft(int n) {
+    return '$n초 남음';
+  }
 
   @override
   String get language => '언어';

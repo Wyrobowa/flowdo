@@ -160,6 +160,13 @@ class AppLocalizationsEs extends AppLocalizations {
       'Recibe un aviso cuando termine la concentración o el descanso.';
 
   @override
+  String get lockedCountdown => 'Cuenta atrás con el móvil bloqueado';
+
+  @override
+  String get lockedCountdownDescription =>
+      'Reproducir también los últimos segundos en segundo plano o con el móvil bloqueado. Cada vez aparece un mensaje breve.';
+
+  @override
   String get notificationsBlocked =>
       'Las notificaciones están bloqueadas: actívalas en los Ajustes del sistema.';
 
@@ -526,6 +533,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get alertBackToWork => '¡A trabajar!';
+
+  @override
+  String alertSecondsLeft(int n) {
+    return 'Quedan $n segundos';
+  }
 
   @override
   String get language => 'Idioma';

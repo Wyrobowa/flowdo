@@ -48,6 +48,8 @@
   "soundsDescription": "Play a chime when focus or break ends.",
   "enableNotifications": "Enable notifications",
   "notificationsDescription": "Get alerted when focus or break time ends.",
+  "lockedCountdown": "Countdown when locked",
+  "lockedCountdownDescription": "Play the last ticks with the app hidden or the phone locked, too. Each time, a short message appears.",
   "notificationsBlocked": "Notifications are blocked — enable them in System Settings.",
   "about": "About",
   "sessionHistory": "Session history",
@@ -177,6 +179,8 @@
   "alertNextTaskBody": "Moving to next task.",
   "alertBreakOver": "Break over!",
   "alertBackToWork": "Back to work!",
+  "alertSecondsLeft": "{n, plural, =1{1 second left} other{{n} seconds left}}",
+  "@alertSecondsLeft": {"placeholders": {"n": {"type": "int"}}},
 
   "language": "Language",
   "languageSameAsPhone": "Same as phone",

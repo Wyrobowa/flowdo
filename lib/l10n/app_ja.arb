@@ -35,6 +35,8 @@
   "soundsDescription": "集中や休憩の終わりにチャイムを鳴らします。",
   "enableNotifications": "通知をオンにする",
   "notificationsDescription": "集中や休憩が終わったときに通知します。",
+  "lockedCountdown": "ロック中のカウントダウン",
+  "lockedCountdownDescription": "アプリが背面にあるときやロック中も、最後の数秒を音で知らせます。そのたびに短いメッセージが表示されます。",
   "notificationsBlocked": "通知がブロックされています。システム設定でオンにしてください。",
   "about": "このアプリについて",
   "sessionHistory": "セッション履歴",
@@ -133,6 +135,7 @@
   "alertNextTaskBody": "次のタスクに移ります。",
   "alertBreakOver": "休憩終了！",
   "alertBackToWork": "作業に戻りましょう！",
+  "alertSecondsLeft": "残り{n}秒",
   "language": "言語",
   "languageSameAsPhone": "端末と同じ"
 }

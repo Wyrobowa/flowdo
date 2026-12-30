@@ -158,6 +158,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Get alerted when focus or break time ends.';
 
   @override
+  String get lockedCountdown => 'Countdown when locked';
+
+  @override
+  String get lockedCountdownDescription =>
+      'Play the last ticks with the app hidden or the phone locked, too. Each time, a short message appears.';
+
+  @override
   String get notificationsBlocked =>
       'Notifications are blocked — enable them in System Settings.';
 
@@ -524,6 +531,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get alertBackToWork => 'Back to work!';
+
+  @override
+  String alertSecondsLeft(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n seconds left',
+      one: '1 second left',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get language => 'Language';
