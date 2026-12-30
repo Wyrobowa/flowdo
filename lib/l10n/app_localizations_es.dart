@@ -532,4 +532,81 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get languageSameAsPhone => 'Igual que el móvil';
+
+  @override
+  String get extras => 'Extras';
+
+  @override
+  String get extrasUnlocked => 'Desbloqueado';
+
+  @override
+  String get extrasOnce => 'Paga una vez y quédatelos. Sin suscripción.';
+
+  @override
+  String get extrasWidgetTitle => 'Widget de pantalla de inicio';
+
+  @override
+  String get extrasWidgetBody => 'Mira el tiempo restante sin abrir la app.';
+
+  @override
+  String get extrasWidgetNeedsIos => 'Requiere iOS 17 o posterior.';
+
+  @override
+  String get extrasColoursTitle => 'Temas de color';
+
+  @override
+  String get extrasColoursBody => 'Violeta, rosa y azul, en claro y oscuro.';
+
+  @override
+  String get extrasThanks => 'Los extras están desbloqueados. ¡Gracias!';
+
+  @override
+  String unlockFor(String price) {
+    return 'Desbloquear por $price';
+  }
+
+  @override
+  String get restorePurchase => 'Restaurar compra';
+
+  @override
+  String get tryAgain => 'Reintentar';
+
+  @override
+  String get storeUnavailable => 'Ahora no se puede conectar con la tienda.';
+
+  @override
+  String get purchaseFailed => 'No ha funcionado. Inténtalo de nuevo.';
+
+  @override
+  String get purchasePending =>
+      'Esperando a que se confirme el pago. Los extras se desbloquearán justo después.';
+
+  @override
+  String get nothingToRestore =>
+      'No hay compras anteriores en esta cuenta de la tienda.';
+
+  @override
+  String get widgetLocked => 'Desbloquear en Flowdo';
+
+  @override
+  String get colour => 'Color';
+
+  @override
+  String get colourAmber => 'Ámbar';
+
+  @override
+  String get colourViolet => 'Violeta';
+
+  @override
+  String get colourRose => 'Rosa';
+
+  @override
+  String get colourBlue => 'Azul';
+
+  @override
+  String get privacyPurchasesTitle => 'Compras';
+
+  @override
+  String get privacyPurchasesBody =>
+      'Apple o Google gestiona el pago de los extras. Flowdo pregunta a la tienda de tu teléfono si los tienes y nunca ve tus datos de pago.';
 }

@@ -532,4 +532,82 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get languageSameAsPhone => 'Zoals de telefoon';
+
+  @override
+  String get extras => 'Extra\'s';
+
+  @override
+  String get extrasUnlocked => 'Ontgrendeld';
+
+  @override
+  String get extrasOnce => 'Eén keer betalen en houden. Geen abonnement.';
+
+  @override
+  String get extrasWidgetTitle => 'Widget op je beginscherm';
+
+  @override
+  String get extrasWidgetBody =>
+      'Zie de resterende tijd zonder de app te openen.';
+
+  @override
+  String get extrasWidgetNeedsIos => 'Vereist iOS 17 of nieuwer.';
+
+  @override
+  String get extrasColoursTitle => 'Kleurthema\'s';
+
+  @override
+  String get extrasColoursBody => 'Violet, roze en blauw, licht en donker.';
+
+  @override
+  String get extrasThanks => 'Extra\'s zijn ontgrendeld. Bedankt!';
+
+  @override
+  String unlockFor(String price) {
+    return 'Ontgrendel voor $price';
+  }
+
+  @override
+  String get restorePurchase => 'Aankoop herstellen';
+
+  @override
+  String get tryAgain => 'Opnieuw proberen';
+
+  @override
+  String get storeUnavailable => 'De winkel is nu niet bereikbaar.';
+
+  @override
+  String get purchaseFailed => 'Dat is niet gelukt. Probeer het opnieuw.';
+
+  @override
+  String get purchasePending =>
+      'Wachten tot je betaling is verwerkt. Daarna worden de extra\'s ontgrendeld.';
+
+  @override
+  String get nothingToRestore =>
+      'Geen eerdere aankoop gevonden in dit winkelaccount.';
+
+  @override
+  String get widgetLocked => 'Ontgrendel in Flowdo';
+
+  @override
+  String get colour => 'Kleur';
+
+  @override
+  String get colourAmber => 'Amber';
+
+  @override
+  String get colourViolet => 'Violet';
+
+  @override
+  String get colourRose => 'Roze';
+
+  @override
+  String get colourBlue => 'Blauw';
+
+  @override
+  String get privacyPurchasesTitle => 'Aankopen';
+
+  @override
+  String get privacyPurchasesBody =>
+      'Apple of Google verwerkt de betaling voor Extra\'s. Flowdo vraagt de winkel op je telefoon of je ze hebt en ziet nooit je betaalgegevens.';
 }

@@ -922,6 +922,150 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Same as phone'**
   String get languageSameAsPhone;
+
+  /// No description provided for @extras.
+  ///
+  /// In en, this message translates to:
+  /// **'Extras'**
+  String get extras;
+
+  /// No description provided for @extrasUnlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlocked'**
+  String get extrasUnlocked;
+
+  /// No description provided for @extrasOnce.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay once and keep them. No subscription.'**
+  String get extrasOnce;
+
+  /// No description provided for @extrasWidgetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Home screen widget'**
+  String get extrasWidgetTitle;
+
+  /// No description provided for @extrasWidgetBody.
+  ///
+  /// In en, this message translates to:
+  /// **'See the time left without opening the app.'**
+  String get extrasWidgetBody;
+
+  /// No description provided for @extrasWidgetNeedsIos.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs iOS 17 or newer.'**
+  String get extrasWidgetNeedsIos;
+
+  /// No description provided for @extrasColoursTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Colour themes'**
+  String get extrasColoursTitle;
+
+  /// No description provided for @extrasColoursBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Violet, rose and blue, in light and dark.'**
+  String get extrasColoursBody;
+
+  /// No description provided for @extrasThanks.
+  ///
+  /// In en, this message translates to:
+  /// **'Extras are unlocked. Thank you!'**
+  String get extrasThanks;
+
+  /// Button; the price comes from the store
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock for {price}'**
+  String unlockFor(String price);
+
+  /// No description provided for @restorePurchase.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore purchase'**
+  String get restorePurchase;
+
+  /// No description provided for @tryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get tryAgain;
+
+  /// No description provided for @storeUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The store can\'t be reached right now.'**
+  String get storeUnavailable;
+
+  /// No description provided for @purchaseFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'That didn\'t work. Please try again.'**
+  String get purchaseFailed;
+
+  /// No description provided for @purchasePending.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for your payment to go through. Extras unlock right after.'**
+  String get purchasePending;
+
+  /// No description provided for @nothingToRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'No earlier purchase found on this store account.'**
+  String get nothingToRestore;
+
+  /// On the small home screen widget before Extras are bought; keep it short
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock in Flowdo'**
+  String get widgetLocked;
+
+  /// No description provided for @colour.
+  ///
+  /// In en, this message translates to:
+  /// **'Colour'**
+  String get colour;
+
+  /// No description provided for @colourAmber.
+  ///
+  /// In en, this message translates to:
+  /// **'Amber'**
+  String get colourAmber;
+
+  /// No description provided for @colourViolet.
+  ///
+  /// In en, this message translates to:
+  /// **'Violet'**
+  String get colourViolet;
+
+  /// No description provided for @colourRose.
+  ///
+  /// In en, this message translates to:
+  /// **'Rose'**
+  String get colourRose;
+
+  /// No description provided for @colourBlue.
+  ///
+  /// In en, this message translates to:
+  /// **'Blue'**
+  String get colourBlue;
+
+  /// No description provided for @privacyPurchasesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchases'**
+  String get privacyPurchasesTitle;
+
+  /// No description provided for @privacyPurchasesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Apple or Google handles the payment for Extras. Flowdo asks the store on your phone whether you own them, and never sees your payment details.'**
+  String get privacyPurchasesBody;
 }
 
 class _AppLocalizationsDelegate

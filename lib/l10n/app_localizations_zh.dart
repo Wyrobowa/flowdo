@@ -499,4 +499,79 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get languageSameAsPhone => '跟随手机';
+
+  @override
+  String get extras => '附加功能';
+
+  @override
+  String get extrasUnlocked => '已解锁';
+
+  @override
+  String get extrasOnce => '一次付费，永久使用，无需订阅。';
+
+  @override
+  String get extrasWidgetTitle => '主屏幕小组件';
+
+  @override
+  String get extrasWidgetBody => '无需打开应用即可查看剩余时间。';
+
+  @override
+  String get extrasWidgetNeedsIos => '需要 iOS 17 或更高版本。';
+
+  @override
+  String get extrasColoursTitle => '颜色主题';
+
+  @override
+  String get extrasColoursBody => '紫色、玫瑰色和蓝色，支持浅色与深色。';
+
+  @override
+  String get extrasThanks => '附加功能已解锁。谢谢！';
+
+  @override
+  String unlockFor(String price) {
+    return '以 $price 解锁';
+  }
+
+  @override
+  String get restorePurchase => '恢复购买';
+
+  @override
+  String get tryAgain => '重试';
+
+  @override
+  String get storeUnavailable => '目前无法连接商店。';
+
+  @override
+  String get purchaseFailed => '操作未成功，请重试。';
+
+  @override
+  String get purchasePending => '正在等待付款确认，完成后将立即解锁。';
+
+  @override
+  String get nothingToRestore => '在此商店账户中未找到以往的购买记录。';
+
+  @override
+  String get widgetLocked => '在 Flowdo 中解锁';
+
+  @override
+  String get colour => '颜色';
+
+  @override
+  String get colourAmber => '琥珀色';
+
+  @override
+  String get colourViolet => '紫色';
+
+  @override
+  String get colourRose => '玫瑰色';
+
+  @override
+  String get colourBlue => '蓝色';
+
+  @override
+  String get privacyPurchasesTitle => '购买';
+
+  @override
+  String get privacyPurchasesBody =>
+      '附加功能的付款由 Apple 或 Google 处理。Flowdo 只向手机上的商店查询您是否已购买，绝不会看到您的付款信息。';
 }

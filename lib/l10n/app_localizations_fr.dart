@@ -532,4 +532,81 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get languageSameAsPhone => 'Comme le téléphone';
+
+  @override
+  String get extras => 'Extras';
+
+  @override
+  String get extrasUnlocked => 'Débloqué';
+
+  @override
+  String get extrasOnce => 'Payez une fois, gardez-les. Sans abonnement.';
+
+  @override
+  String get extrasWidgetTitle => 'Widget d\'écran d\'accueil';
+
+  @override
+  String get extrasWidgetBody => 'Voyez le temps restant sans ouvrir l\'app.';
+
+  @override
+  String get extrasWidgetNeedsIos => 'Nécessite iOS 17 ou version ultérieure.';
+
+  @override
+  String get extrasColoursTitle => 'Thèmes de couleur';
+
+  @override
+  String get extrasColoursBody =>
+      'Violet, rose et bleu, en clair et en sombre.';
+
+  @override
+  String get extrasThanks => 'Les extras sont débloqués. Merci !';
+
+  @override
+  String unlockFor(String price) {
+    return 'Débloquer pour $price';
+  }
+
+  @override
+  String get restorePurchase => 'Restaurer l\'achat';
+
+  @override
+  String get tryAgain => 'Réessayer';
+
+  @override
+  String get storeUnavailable => 'La boutique est injoignable pour le moment.';
+
+  @override
+  String get purchaseFailed => 'Cela n\'a pas fonctionné. Veuillez réessayer.';
+
+  @override
+  String get purchasePending =>
+      'Paiement en attente de confirmation. Les extras se débloqueront juste après.';
+
+  @override
+  String get nothingToRestore => 'Aucun achat antérieur trouvé sur ce compte.';
+
+  @override
+  String get widgetLocked => 'Débloquer dans Flowdo';
+
+  @override
+  String get colour => 'Couleur';
+
+  @override
+  String get colourAmber => 'Ambre';
+
+  @override
+  String get colourViolet => 'Violet';
+
+  @override
+  String get colourRose => 'Rose';
+
+  @override
+  String get colourBlue => 'Bleu';
+
+  @override
+  String get privacyPurchasesTitle => 'Achats';
+
+  @override
+  String get privacyPurchasesBody =>
+      'Apple ou Google gère le paiement des extras. Flowdo demande à la boutique de votre téléphone si vous les possédez et ne voit jamais vos données de paiement.';
 }

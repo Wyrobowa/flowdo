@@ -27,8 +27,11 @@ app opens straight into the remaining one.
   with the app backgrounded
 - Sessions survive an app restart for up to 24 hours, resuming with the elapsed
   time already deducted
+- Home screen widget with the time left; tapping it opens the session, or Quick
+  timer when nothing is running
 - Session history and a running streak
 - Light/dark/system themes, haptics throughout
+- Extras, a one-time purchase: the widget and three more colours
 - Onboarding flow and a privacy policy screen
 
 ## Getting started
@@ -91,6 +94,35 @@ Other keys: `feature_timer`, `feature_tasks`, `theme_mode`, `default_focus_s`,
 `default_break_s`, `countdown_s`, `sounds_enabled`, `notifications_enabled`,
 `tasks_v1`, `stats_total`, `stats_streak`, `stats_last_day`, `session_history`,
 `onboarding_done`, `notification_prompted`.
+
+### Home screen widget
+
+The widget is native code outside the Flutter app: `ios/FlowdoWidget/` and
+`android/app/src/main/kotlin/com/wyrobowa/flowdo/FlowdoWidget.kt`. Neither knows
+how a session works. `SessionNotifier` hands them a list of moments through
+`WidgetService`, each saying what to show from a given time on, with the text
+already translated. So the widget keeps up with every phase ahead while the app
+is suspended, and the two platforms cannot disagree.
+
+- **iOS** (17 and up) reads the list from the App Group
+  `group.com.wyrobowa.flowdo`.
+- **Android** redraws at each phase end, and at small steps in between so the
+  ring empties, with an exact alarm that does not wake the phone. The time
+  itself counts down without any redraw.
+- A tap opens `flowdo://app/widget`, which `lib/router.dart` turns into the
+  right screen. Test this in a release build on Android: debug builds accept
+  links that release builds ignore.
+
+### Extras
+
+`ExtrasNotifier` (`lib/providers/extras_provider.dart`) sells one product,
+`flowdo_extras`, a non-consumable (App Store Connect) or one-time product (Google
+Play). The price always comes from the store. There is no server: the store
+keeps the record, the phone remembers the answer, and every start asks the store
+again, which is also how the extras reach a new phone. A refund does not lock
+them again.
+
+Without Extras the widget only offers them, and the app stays amber.
 
 ## Testing notes
 

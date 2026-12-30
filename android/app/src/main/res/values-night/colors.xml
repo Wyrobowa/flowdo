@@ -1,4 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="launch_background">#121110</color>
+    <!-- The home screen widget, in the tones of lib/theme.dart. -->
+    <color name="widget_focus_top">#1E1C1A</color>
+    <color name="widget_focus_bottom">#3A2810</color>
+    <color name="widget_break_top">#1A1E1D</color>
+    <color name="widget_break_bottom">#0D332F</color>
+    <color name="widget_ink">#F5F2EE</color>
+    <color name="widget_muted">#A8A29A</color>
+    <color name="widget_focus">#F5A524</color>
+    <color name="widget_break">#14B8A6</color>
 </resources>

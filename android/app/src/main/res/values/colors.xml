@@ -2,4 +2,13 @@
 <resources>
     <color name="launch_background">#FAF9F7</color>
     <color name="ic_launcher_background">#FFF8ED</color>
+    <!-- The home screen widget, in the tones of lib/theme.dart. -->
+    <color name="widget_focus_top">#FFFBF4</color>
+    <color name="widget_focus_bottom">#FDEFD9</color>
+    <color name="widget_break_top">#F3FCFA</color>
+    <color name="widget_break_bottom">#D3F1EB</color>
+    <color name="widget_ink">#1C1917</color>
+    <color name="widget_muted">#6B6560</color>
+    <color name="widget_focus">#B45309</color>
+    <color name="widget_break">#0F766E</color>
 </resources>

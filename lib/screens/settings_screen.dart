@@ -7,6 +7,7 @@ import '../extensions.dart';
 import '../widgets/back_to.dart';
 import '../providers/app_version_provider.dart';
 import '../providers/defaults_provider.dart';
+import '../providers/extras_provider.dart';
 import '../providers/features_provider.dart';
 import '../providers/notifications_provider.dart';
 import '../providers/sounds_provider.dart';
@@ -14,6 +15,7 @@ import '../providers/locale_provider.dart';
 import '../providers/theme_provider.dart';
 import '../widgets/language_sheet.dart';
 import '../widgets/duration_picker.dart';
+import '../widgets/palette_picker.dart';
 import '../services/notification_service.dart';
 
 class SettingsScreen extends ConsumerWidget {
@@ -78,21 +80,20 @@ class SettingsScreen extends ConsumerWidget {
                 children: [
                   _RowLabel(context.l.theme),
                   const SizedBox(height: 12),
+                  // Words only: with icons, longer languages break mid-word.
                   SegmentedButton<ThemeMode>(
+                    showSelectedIcon: false,
                     segments: [
                       ButtonSegment(
                         value: ThemeMode.light,
-                        icon: const Icon(Icons.light_mode_outlined),
                         label: Text(context.l.themeLight),
                       ),
                       ButtonSegment(
                         value: ThemeMode.dark,
-                        icon: const Icon(Icons.dark_mode_outlined),
                         label: Text(context.l.themeDark),
                       ),
                       ButtonSegment(
                         value: ThemeMode.system,
-                        icon: const Icon(Icons.brightness_auto_outlined),
                         label: Text(context.l.themeSystem),
                       ),
                     ],
@@ -100,7 +101,11 @@ class SettingsScreen extends ConsumerWidget {
                     onSelectionChanged: (s) =>
                         ref.read(themeModeProvider.notifier).set(s.first),
                   ),
+                  const SizedBox(height: 20),
+                  _RowLabel(context.l.colour),
                   const SizedBox(height: 8),
+                  const PalettePicker(),
+                  const SizedBox(height: 12),
                   const _Divider(height: 1),
                   _NavRow(
                     label: context.l.language,
@@ -111,6 +116,17 @@ class SettingsScreen extends ConsumerWidget {
                     onTap: () => showLanguageSheet(context),
                   ),
                 ],
+              ),
+            ),
+            const SizedBox(height: 28),
+            _Card(
+              verticalPadding: 8,
+              child: _NavRow(
+                label: context.l.extras,
+                value: ref.watch(extrasUnlockedProvider)
+                    ? context.l.extrasUnlocked
+                    : null,
+                onTap: () => context.go('/extras'),
               ),
             ),
             const SizedBox(height: 28),

@@ -530,4 +530,81 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get languageSameAsPhone => 'Same as phone';
+
+  @override
+  String get extras => 'Extras';
+
+  @override
+  String get extrasUnlocked => 'Unlocked';
+
+  @override
+  String get extrasOnce => 'Pay once and keep them. No subscription.';
+
+  @override
+  String get extrasWidgetTitle => 'Home screen widget';
+
+  @override
+  String get extrasWidgetBody => 'See the time left without opening the app.';
+
+  @override
+  String get extrasWidgetNeedsIos => 'Needs iOS 17 or newer.';
+
+  @override
+  String get extrasColoursTitle => 'Colour themes';
+
+  @override
+  String get extrasColoursBody => 'Violet, rose and blue, in light and dark.';
+
+  @override
+  String get extrasThanks => 'Extras are unlocked. Thank you!';
+
+  @override
+  String unlockFor(String price) {
+    return 'Unlock for $price';
+  }
+
+  @override
+  String get restorePurchase => 'Restore purchase';
+
+  @override
+  String get tryAgain => 'Try again';
+
+  @override
+  String get storeUnavailable => 'The store can\'t be reached right now.';
+
+  @override
+  String get purchaseFailed => 'That didn\'t work. Please try again.';
+
+  @override
+  String get purchasePending =>
+      'Waiting for your payment to go through. Extras unlock right after.';
+
+  @override
+  String get nothingToRestore =>
+      'No earlier purchase found on this store account.';
+
+  @override
+  String get widgetLocked => 'Unlock in Flowdo';
+
+  @override
+  String get colour => 'Colour';
+
+  @override
+  String get colourAmber => 'Amber';
+
+  @override
+  String get colourViolet => 'Violet';
+
+  @override
+  String get colourRose => 'Rose';
+
+  @override
+  String get colourBlue => 'Blue';
+
+  @override
+  String get privacyPurchasesTitle => 'Purchases';
+
+  @override
+  String get privacyPurchasesBody =>
+      'Apple or Google handles the payment for Extras. Flowdo asks the store on your phone whether you own them, and never sees your payment details.';
 }

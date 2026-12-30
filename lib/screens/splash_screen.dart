@@ -9,7 +9,16 @@ import '../services/notification_service.dart';
 import '../services/sound_service.dart';
 
 class SplashScreen extends ConsumerStatefulWidget {
-  const SplashScreen({super.key});
+  const SplashScreen({super.key, this.fromWidget = false});
+
+  /// Whether a tap on the home screen widget started the app.
+  final bool fromWidget;
+
+  /// Whether the app has loaded what it needs and left this screen.
+  static bool finished = false;
+
+  /// Whether the widget was tapped while the app was still starting.
+  static bool widgetTapped = false;
 
   @override
   ConsumerState<SplashScreen> createState() => _SplashScreenState();
@@ -41,9 +50,14 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
     final onboardingDone = prefs.getBool('onboarding_done') == true;
 
     if (mounted) {
+      SplashScreen.finished = onboardingDone;
       // A session that outlived the app is what the user came back for.
       if (onboardingDone && ref.read(sessionProvider) != null) {
         context.go('/session');
+        return;
+      }
+      if (onboardingDone && (widget.fromWidget || SplashScreen.widgetTapped)) {
+        context.go('/widget');
         return;
       }
       context.go(onboardingDone ? ref.read(homeRouteProvider) : '/onboarding');

@@ -35,7 +35,9 @@ void main() {
 
   Future<void> pumpScreen(WidgetTester tester) async {
     await tester.pumpWidget(
-      ProviderScope(child: MaterialApp(theme: appTheme, home: const TimerScreen())),
+      ProviderScope(
+        child: MaterialApp(theme: appTheme, home: const TimerScreen()),
+      ),
     );
     await tester.pumpAndSettle();
   }
@@ -85,28 +87,33 @@ void main() {
     expect(tester.getTopLeft(find.byType(FilledButton)).dy, before);
   });
 
-  testWidgets('opening a picker grows it in place, pushing the rest down by 60',
-      (tester) async {
-    await pumpScreen(tester);
+  testWidgets(
+    'opening a picker grows it in place, pushing the rest down by 60',
+    (tester) async {
+      await pumpScreen(tester);
 
-    final repeatBefore = tester.getTopLeft(find.text('Repeat')).dy;
-    final breakPickerBefore = tester.getTopLeft(find.byType(DurationPicker).last);
+      final repeatBefore = tester.getTopLeft(find.text('Repeat')).dy;
+      final breakPickerBefore = tester.getTopLeft(
+        find.byType(DurationPicker).last,
+      );
 
-    await tester.tap(find.text('m').first);
-    await tester.pumpAndSettle();
+      await tester.tap(find.text('m').first);
+      await tester.pumpAndSettle();
 
-    expect(tester.getSize(find.byType(DurationPicker).first).height, 108);
-    expect(tester.getTopLeft(find.text('Repeat')).dy - repeatBefore, 60);
-    expect(
-      tester.getTopLeft(find.byType(DurationPicker).last).dy -
-          breakPickerBefore.dy,
-      60,
-    );
-  });
+      expect(tester.getSize(find.byType(DurationPicker).first).height, 108);
+      expect(tester.getTopLeft(find.text('Repeat')).dy - repeatBefore, 60);
+      expect(
+        tester.getTopLeft(find.byType(DurationPicker).last).dy -
+            breakPickerBefore.dy,
+        60,
+      );
+    },
+  );
 
   group('the setup it opens on', () {
-    testWidgets('is the one last started, still there after a restart',
-        (tester) async {
+    testWidgets('is the one last started, still there after a restart', (
+      tester,
+    ) async {
       // No provider has been read in this process, so the only thing standing
       // in for the last run is what a restart leaves behind: storage.
       await storedAs({
@@ -127,8 +134,9 @@ void main() {
       expect(find.text('×2'), findsOneWidget);
     });
 
-    testWidgets('falls back to the Settings defaults before the first run',
-        (tester) async {
+    testWidgets('falls back to the Settings defaults before the first run', (
+      tester,
+    ) async {
       await storedAs({'default_focus_s': 45 * 60, 'default_break_s': 10 * 60});
 
       await pumpScreen(tester);
@@ -141,8 +149,9 @@ void main() {
       expect(find.textContaining('×'), findsOneWidget);
     });
 
-    testWidgets('is written by starting, and is showing on the way back',
-        (tester) async {
+    testWidgets('is written by starting, and is showing on the way back', (
+      tester,
+    ) async {
       await storedAs({'default_focus_s': 25 * 60, 'default_break_s': 5 * 60});
       final container = ProviderContainer();
       final router = GoRouter(
@@ -190,8 +199,9 @@ void main() {
       container.dispose();
     });
 
-    testWidgets('gives way to a default the Settings screen just changed',
-        (tester) async {
+    testWidgets('gives way to a default the Settings screen just changed', (
+      tester,
+    ) async {
       await storedAs({
         'default_focus_s': 25 * 60,
         'default_break_s': 5 * 60,
@@ -204,7 +214,7 @@ void main() {
 
       // Move the focus default off 25m, one notch down the wheel.
       await pumpWith(tester, container, const SettingsScreen());
-      await tester.ensureVisible(find.text('25'));
+      await tester.scrollUntilVisible(find.text('25'), 200);
       await tester.pumpAndSettle();
       await tester.tap(find.text('25'));
       await tester.pumpAndSettle();
